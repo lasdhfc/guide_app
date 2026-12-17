@@ -1,0 +1,21 @@
+graphhopper:
+  datareader.file: routing/.local/tyumen-oblast.osm.pbf
+  graph.location: routing/.local/graph-11.1-foot
+  graph.encoded_values: foot_access, foot_priority, foot_average_speed, foot_road_access, hike_rating, mtb_rating, country, road_class
+  datareader.preferred_language: ru
+  import.osm.ignored_highways: construction
+  profiles:
+    - name: foot
+      custom_model_files: [foot.json]
+  profiles_ch:
+    - profile: foot
+
+server:
+  application_connectors:
+    - type: http
+      bind_host: 127.0.0.1
+      port: 8989
+  admin_connectors:
+    - type: http
+      bind_host: 127.0.0.1
+      port: 8990

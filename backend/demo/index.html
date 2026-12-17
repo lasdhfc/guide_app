@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Прогулка по Тюмени</title>
+    <link rel="stylesheet" href="./leaflet.css">
+    <link rel="stylesheet" href="./map.css">
+    <script defer src="./leaflet.js"></script>
+    <script defer src="./map.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Прогулка по Тюмени</h1>
+        <p>Старт на Цветном бульваре</p>
+      </header>
+
+      <div class="layout">
+        <section class="map-panel" aria-label="Карта прогулки">
+          <div id="map"></div>
+          <p id="map-status" class="map-status" role="status" hidden></p>
+        </section>
+
+        <section class="panel" aria-labelledby="places-title">
+          <div class="panel-header">
+            <h2 id="places-title">Места</h2>
+            <span id="selection" class="selection"></span>
+          </div>
+          <p class="hint">Нажмите на место в списке или на карте, чтобы изменить маршрут.</p>
+          <ul id="places" class="places"></ul>
+
+          <div class="actions">
+            <button type="button" id="calculate" disabled>Построить маршрут</button>
+            <button type="button" id="clear" disabled>Сбросить</button>
+          </div>
+          <p id="status" class="status" role="status"></p>
+
+          <dl id="metrics" class="metrics" aria-label="Оценка прогулки" hidden>
+            <div><dt>Пешком</dt><dd id="walking"></dd></div>
+            <div><dt>Осмотр</dt><dd id="visits"></dd></div>
+            <div id="waiting-row" hidden><dt>Ожидание открытия</dt><dd id="waiting"></dd></div>
+            <div class="total"><dt>Вся прогулка</dt><dd id="total"></dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
