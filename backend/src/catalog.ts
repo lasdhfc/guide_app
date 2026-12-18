@@ -12,9 +12,14 @@ type Place = {
   address: string | null;
   imageKey: string | null;
   avgVisitDurationSeconds: number | null;
+  minGpsDwellSeconds: number | null;
   opensAt: string | null;
   closesAt: string | null;
   isOpen24h: boolean;
+  openWeekdays: number[];
+  openingHoursNote: string | null;
+  requiresBooking: boolean;
+  coordinatesApproximate: boolean;
   timeZone: string;
   latitude: number;
   longitude: number;
@@ -26,8 +31,11 @@ const city = 'tyumen';
 const publishedPlaces = `
   SELECT p.id, p.name, p.summary, p.address, p.image_key AS "imageKey",
          p.avg_visit_duration_s AS "avgVisitDurationSeconds",
+         p.min_gps_dwell_s AS "minGpsDwellSeconds",
          p.opens_at::text AS "opensAt", p.closes_at::text AS "closesAt",
-         p.is_open_24h AS "isOpen24h", city.time_zone AS "timeZone",
+         p.is_open_24h AS "isOpen24h", p.open_weekdays AS "openWeekdays",
+         p.opening_hours_note AS "openingHoursNote", p.requires_booking AS "requiresBooking",
+         p.coordinates_approximate AS "coordinatesApproximate", city.time_zone AS "timeZone",
          p.latitude, p.longitude,
          json_build_object('slug', category.slug, 'name', category.name) AS category
   FROM places AS p

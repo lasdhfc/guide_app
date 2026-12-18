@@ -1,5 +1,5 @@
 import type { GraphHopper, Point } from './graphhopper.js';
-import { localClockMs, visitStartsAt, visitWindow, type OpeningHours } from './opening-hours.js';
+import { localWeekClockMs, visitStartsAt, visitWindow, type OpeningHours } from './opening-hours.js';
 
 const exactStopLimit = 10;
 const legBatchSize = 8;
@@ -78,6 +78,7 @@ function exactOrder(matrix: number[][], departureMs: number, finishVisit: Finish
 
 async function nearestOrder(
   router: GraphHopper, points: Point[], departureMs: number, finishVisit: FinishVisit, signal: AbortSignal,
+  deadlineMs = Infinity,
 ): Promise<Leg[]> {
   const pending = new Set(points.slice(1).map((_, index) => index + 1));
   const legs: Leg[] = [];
@@ -101,7 +102,7 @@ async function nearestOrder(
       }
     }
 
-    if (!best) return [];
+    if (!best || earliestFinish > deadlineMs) break;
     legs.push(best);
     pending.delete(best.stop);
     from = best.stop;
@@ -110,48 +111,72 @@ async function nearestOrder(
   return legs;
 }
 
-type WalkPlace = Point & OpeningHours & { id: string; avgVisitDurationSeconds: number | null; timeZone: string };
+type WalkPlace = Point & OpeningHours & {
+  id: string;
+  avgVisitDurationSeconds: number | null;
+  timeZone: string;
+  requiresBooking?: boolean;
+};
 
-export async function planWalk(router: GraphHopper, start: Point, places: WalkPlace[], startAt = new Date()) {
+export async function planWalk(
+  router: GraphHopper, start: Point, places: WalkPlace[], startAt = new Date(), timeBudgetSeconds?: number,
+) {
   if (!places.length) return null;
   const signal = AbortSignal.timeout(15000);
   const points = [start, ...places];
-  const departureMs = localClockMs(startAt, places[0].timeZone);
+  const departureMs = localWeekClockMs(startAt, places[0].timeZone);
   const windows = places.map(visitWindow);
   const finishVisit: FinishVisit = (stop, arrivalMs) => {
     const visit = windows[stop - 1];
     return visitStartsAt(arrivalMs, visit) + visit.durationMs;
   };
-  const legs = places.length > exactStopLimit
-    ? await nearestOrder(router, points, departureMs, finishVisit, signal)
+  const deadlineMs = timeBudgetSeconds === undefined ? Infinity : departureMs + timeBudgetSeconds * 1000;
+  const legs = timeBudgetSeconds !== undefined || places.length > exactStopLimit
+    ? await nearestOrder(router, points, departureMs, finishVisit, signal, deadlineMs)
     : exactOrder(await makeTimeMatrix(router, points, signal), departureMs, finishVisit);
-  if (legs.length !== places.length) return null;
+  if (timeBudgetSeconds === undefined && legs.length !== places.length) return null;
 
-  const route = await router.route([start, ...legs.map(leg => points[leg.stop])], signal);
-  if (!route) return null;
+  // A multi-stop route can have slightly different metrics than its separate legs.
+  // Drop the last proposed stop if the final route no longer fits the time budget.
+  while (legs.length) {
+    const route = await router.route([start, ...legs.map(leg => points[leg.stop])], signal);
+    if (!route) {
+      if (timeBudgetSeconds === undefined) return null;
+      legs.pop();
+      continue;
+    }
 
-  let timeMs = departureMs;
-  let waitMs = 0;
-  for (const leg of legs) {
-    const visit = windows[leg.stop - 1];
-    const arrivalMs = timeMs + leg.walkMs;
-    const visitStartMs = visitStartsAt(arrivalMs, visit);
-    waitMs += visitStartMs - arrivalMs;
-    timeMs = visitStartMs + visit.durationMs;
+    let timeMs = departureMs;
+    let waitMs = 0;
+    for (const leg of legs) {
+      const visit = windows[leg.stop - 1];
+      const arrivalMs = timeMs + leg.walkMs;
+      const visitStartMs = visitStartsAt(arrivalMs, visit);
+      waitMs += visitStartMs - arrivalMs;
+      timeMs = visitStartMs + visit.durationMs;
+    }
+
+    const included = legs.map(leg => places[leg.stop - 1]);
+    const placeIdsWithoutVisitTime = included.filter(place => place.avgVisitDurationSeconds === null).map(place => place.id);
+    const placeIdsWithoutOpeningHours = included.filter(place => !place.isOpen24h && place.opensAt === null).map(place => place.id);
+    const visitTimeSeconds = included.reduce((total, place) => total + (place.avgVisitDurationSeconds ?? 0), 0);
+    const waitingTimeSeconds = Math.round(waitMs / 1000);
+    const totalTimeSeconds = placeIdsWithoutVisitTime.length ? null : route.walkingTimeSeconds + visitTimeSeconds + waitingTimeSeconds;
+    if (timeBudgetSeconds !== undefined && (totalTimeSeconds === null || totalTimeSeconds > timeBudgetSeconds)) {
+      legs.pop();
+      continue;
+    }
+    return {
+      ...route,
+      orderedPlaceIds: included.map(place => place.id),
+      startAt: startAt.toISOString(),
+      visitTimeSeconds,
+      waitingTimeSeconds,
+      totalTimeSeconds,
+      placeIdsWithoutVisitTime,
+      placeIdsWithoutOpeningHours,
+      placeIdsRequiringBooking: included.filter(place => place.requiresBooking).map(place => place.id),
+    };
   }
-
-  const placeIdsWithoutVisitTime = places.filter(place => place.avgVisitDurationSeconds === null).map(place => place.id);
-  const placeIdsWithoutOpeningHours = places.filter(place => !place.isOpen24h && place.opensAt === null).map(place => place.id);
-  const visitTimeSeconds = places.reduce((total, place) => total + (place.avgVisitDurationSeconds ?? 0), 0);
-  const waitingTimeSeconds = Math.round(waitMs / 1000);
-  return {
-    ...route,
-    orderedPlaceIds: legs.map(leg => places[leg.stop - 1].id),
-    startAt: startAt.toISOString(),
-    visitTimeSeconds,
-    waitingTimeSeconds,
-    totalTimeSeconds: placeIdsWithoutVisitTime.length ? null : route.walkingTimeSeconds + visitTimeSeconds + waitingTimeSeconds,
-    placeIdsWithoutVisitTime,
-    placeIdsWithoutOpeningHours,
-  };
+  return null;
 }

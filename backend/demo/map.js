@@ -133,9 +133,9 @@ function addPlace(place) {
     ? 'Время осмотра не задано'
     : `${duration(place.avgVisitDurationSeconds)} на осмотр`;
   label.append(name, time);
-  if (place.isOpen24h || (place.opensAt && place.closesAt)) {
+  if (place.openingHoursNote || place.isOpen24h || (place.opensAt && place.closesAt)) {
     const hours = document.createElement('small');
-    hours.textContent = place.isOpen24h ? 'Круглосуточно' : `${place.opensAt.slice(0, 5)}–${place.closesAt.slice(0, 5)}`;
+    hours.textContent = place.openingHoursNote || (place.isOpen24h ? 'Круглосуточно' : `${place.opensAt.slice(0, 5)}–${place.closesAt.slice(0, 5)}`);
     label.append(hours);
   }
   button.append(number, label);
@@ -181,10 +181,12 @@ async function showRoute() {
     total.textContent = result.totalTimeSeconds === null ? 'Пока неизвестно' : duration(result.totalTimeSeconds);
     const missingHours = result.placeIdsWithoutOpeningHours.length;
     const missingVisitTime = result.placeIdsWithoutVisitTime.length;
+    const booking = result.placeIdsRequiringBooking?.length || 0;
     const placeCount = result.orderedPlaceIds.length;
     status.textContent = [
       missingVisitTime ? `Для ${missingVisitTime} из ${placeCount} мест время осмотра неизвестно.` : '',
       missingHours ? `Для ${missingHours} из ${placeCount} мест часы работы неизвестны.` : '',
+      booking ? `Для ${booking} мест нужна запись или билет по расписанию.` : '',
     ].filter(Boolean).join(' ');
     metrics.hidden = false;
   } catch (error) {
