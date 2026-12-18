@@ -18,8 +18,11 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import okhttp3.Cache
@@ -39,6 +42,7 @@ class MainActivity : Activity() {
     private val selected = linkedSetOf<String>()
     private val visited = linkedSetOf<String>()
     private var categories = emptySet<String>()
+    private var timeBudgetMinutes = 120
     private var places = emptyList<Place>()
     private var placesReady = false
     private var location: Coordinates? = null
@@ -58,6 +62,7 @@ class MainActivity : Activity() {
     private lateinit var mapTab: Button
     private lateinit var listTab: Button
     private lateinit var filter: Button
+    private lateinit var suggest: Button
     private lateinit var status: TextView
     private lateinit var details: TextView
     private lateinit var primary: Button
@@ -79,6 +84,7 @@ class MainActivity : Activity() {
             selected.addAll(it.getStringArrayList("selected").orEmpty())
             visited.addAll(it.getStringArrayList("visited").orEmpty())
             categories = it.getStringArrayList("categories").orEmpty().toSet()
+            timeBudgetMinutes = it.getInt("timeBudgetMinutes", 120)
             stage = Stage.valueOf(it.getString("stage", Stage.PLANNING.name))
             showList = it.getBoolean("showList")
             route = it.getString("route")?.let(WalkRoute::parse)
@@ -134,6 +140,7 @@ class MainActivity : Activity() {
         outState.putStringArrayList("selected", ArrayList(selected))
         outState.putStringArrayList("visited", ArrayList(visited))
         outState.putStringArrayList("categories", ArrayList(categories))
+        outState.putInt("timeBudgetMinutes", timeBudgetMinutes)
         outState.putString("stage", stage.name)
         outState.putBoolean("showList", showList)
         outState.putString("route", route?.json)
@@ -165,7 +172,7 @@ class MainActivity : Activity() {
         val tabs = row()
         mapTab = action("Карта") { showList = false; renderPlaces(); renderControls() }
         listTab = action("Места") { showList = true; renderPlaces(); renderControls() }
-        filter = action("Категории") { showFilters() }
+        filter = action("Параметры") { showSettings() }
         tabs.addView(mapTab, weight())
         tabs.addView(listTab, weight())
         tabs.addView(filter, weight())
@@ -191,6 +198,8 @@ class MainActivity : Activity() {
         details = label("", 14)
         root.addView(status)
         root.addView(details)
+        suggest = action("") { calculateRoute(recommend = true) }
+        root.addView(suggest)
         val actions = row()
         primary = action("") { primaryAction() }
         gps = action("Геопозиция") { requestLocation() }
@@ -255,27 +264,59 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun showFilters() {
+    private fun showSettings() {
         val options = places.map { it.category }.distinctBy { it.slug }.sortedBy { it.name }
-        val checked = BooleanArray(options.size) { categories.isEmpty() || options[it].slug in categories }
-        AlertDialog.Builder(this).setTitle("Категории")
-            .setMultiChoiceItems(options.map { it.name }.toTypedArray(), checked) { _, i, isChecked -> checked[i] = isChecked }
+        val settings = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        settings.addView(label("Что вам интересно?", 17, bold = true))
+        val interests = options.associate { category ->
+            val check = CheckBox(this).apply {
+                text = category.name
+                isChecked = categories.isEmpty() || category.slug in categories
+            }
+            settings.addView(check)
+            category.slug to check
+        }
+
+        settings.addView(label("Сколько времени у вас есть?", 17, bold = true))
+        val times = RadioGroup(this)
+        val durations = listOf(30, 60, 120, 180).associateWith { minutes ->
+            val choice = RadioButton(this).apply {
+                id = View.generateViewId()
+                text = budgetLabel(minutes)
+            }
+            times.addView(choice)
+            choice.id
+        }
+        times.check(durations.getValue(timeBudgetMinutes))
+        settings.addView(times)
+
+        AlertDialog.Builder(this).setTitle("Параметры прогулки")
+            .setView(ScrollView(this).apply { addView(settings) })
             .setNegativeButton("Отмена", null)
-            .setNeutralButton("Все категории") { _, _ -> applyCategories(emptySet()) }
-            .setPositiveButton("Показать") { _, _ -> applyCategories(options.filterIndexed { i, _ -> checked[i] }.map { it.slug }.toSet()) }
+            .setPositiveButton("Применить") { _, _ ->
+                val checked = interests.filterValues { it.isChecked }.keys
+                val minutes = durations.entries.first { it.value == times.checkedRadioButtonId }.key
+                applySettings(checked, minutes)
+            }
             .show()
     }
 
-    private fun applyCategories(slugs: Set<String>) {
+    private fun applySettings(slugs: Set<String>, minutes: Int) {
+        if (loadingRoute) invalidateRoute()
         categories = slugs
+        timeBudgetMinutes = minutes
+        routeError = null
         renderPlaces()
         renderControls()
     }
+
+    private fun budgetLabel(minutes: Int) = if (minutes < 60) "$minutes мин" else "${minutes / 60} ч"
 
     private fun showPlace(place: Place) {
         val info = listOfNotNull(
             place.category.name, place.address, place.summary, distanceFromUser(place),
             place.hours, place.visitSeconds?.let { "На осмотр · ${duration(it)}" },
+            if (place.coordinatesApproximate) "Координаты приблизительные" else null,
         )
         val dialog = AlertDialog.Builder(this)
             .setTitle(place.name)
@@ -283,6 +324,7 @@ class MainActivity : Activity() {
             .setNegativeButton("Закрыть", null)
         if (stage == Stage.PLANNING) {
             dialog.setPositiveButton(if (place.id in selected) "Убрать" else "Добавить") { _, _ ->
+                val recalculate = route != null
                 if (place.id in selected) {
                     selected.remove(place.id)
                 } else {
@@ -294,8 +336,12 @@ class MainActivity : Activity() {
                     selected.add(place.id)
                 }
                 invalidateRoute()
-                renderPlaces()
-                renderControls()
+                if (recalculate && selected.isNotEmpty() && location != null) {
+                    calculateRoute()
+                } else {
+                    renderPlaces()
+                    renderControls()
+                }
             }
         }
         dialog.show()
@@ -310,6 +356,9 @@ class MainActivity : Activity() {
         secondary.visibility = View.GONE
         primary.isEnabled = true
         val calculation = route
+        suggest.visibility = if (stage == Stage.PLANNING && placeError == null) View.VISIBLE else View.GONE
+        suggest.text = "Подобрать маршрут · ${budgetLabel(timeBudgetMinutes)}"
+        suggest.isEnabled = places.isNotEmpty() && location != null && !loadingRoute
         when (stage) {
             Stage.PLANNING -> {
                 status.text = when {
@@ -393,10 +442,12 @@ class MainActivity : Activity() {
         routeError = null
     }
 
-    private fun calculateRoute() {
+    private fun calculateRoute(recommend: Boolean = false) {
         val start = location ?: return
         val ids = selected.toList()
-        if (ids.isEmpty() || loadingRoute) return
+        if ((!recommend && ids.isEmpty()) || loadingRoute) return
+        val interests = categories
+        val budget = timeBudgetMinutes
         val request = ++routeRequest
         route = null
         routeError = null
@@ -404,11 +455,17 @@ class MainActivity : Activity() {
         renderPlaces()
         renderControls()
         worker.execute {
-            val result = runCatching { api.preview(start, ids) }
+            val result = runCatching {
+                if (recommend) api.suggest(start, interests, budget) else api.preview(start, ids)
+            }
             runOnUiThread {
                 if (isDestroyed || request != routeRequest) return@runOnUiThread
                 loadingRoute = false
                 result.onSuccess {
+                    if (recommend) {
+                        selected.clear()
+                        selected.addAll(it.placeIds)
+                    }
                     route = it
                     showList = false
                 }.onFailure { routeError = message(it, "Не удалось построить маршрут. Попробуйте ещё раз.") }
@@ -473,6 +530,10 @@ class MainActivity : Activity() {
         route.totalSeconds?.let { append(" · Всего ${duration(it)}") }
         if (route.totalSeconds == null) append("\nУ некоторых мест нет оценки времени осмотра")
         if (route.missingHours > 0) append("\nУ некоторых мест неизвестны часы работы")
+        if (route.requiresBooking > 0) append("\nДля некоторых мест нужна запись или билет по расписанию")
+        if (stage == Stage.PLANNING && route.totalSeconds != null && route.totalSeconds > timeBudgetMinutes * 60) {
+            append("\nПревышено выбранное время · ${budgetLabel(timeBudgetMinutes)}")
+        }
     }
 
     private fun distance(meters: Int) = if (meters < 1_000) "$meters м" else String.format(java.util.Locale.forLanguageTag("ru"), "%.1f км", meters / 1_000.0)

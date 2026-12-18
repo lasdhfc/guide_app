@@ -22,9 +22,11 @@ data class Place(
     val opensAt: String?,
     val closesAt: String?,
     val openAllDay: Boolean,
+    val openingHoursNote: String?,
+    val coordinatesApproximate: Boolean,
 ) {
     val hours: String?
-        get() = when {
+        get() = openingHoursNote ?: when {
             openAllDay -> "Круглосуточно"
             opensAt != null && closesAt != null -> "${opensAt.take(5)}–${closesAt.take(5)}"
             else -> null
@@ -43,6 +45,7 @@ data class WalkRoute(
     val waitingSeconds: Int,
     val totalSeconds: Int?,
     val missingHours: Int,
+    val requiresBooking: Int,
     val json: String,
 ) {
     companion object {
@@ -60,6 +63,7 @@ data class WalkRoute(
                 value.getInt("distanceMeters"), value.getInt("walkingTimeSeconds"),
                 value.getInt("visitTimeSeconds"), value.getInt("waitingTimeSeconds"),
                 value.nullableInt("totalTimeSeconds"), value.getJSONArray("placeIdsWithoutOpeningHours").length(),
+                value.optJSONArray("placeIdsRequiringBooking")?.length() ?: 0,
                 source,
             )
         }
@@ -78,6 +82,7 @@ class GuideApi(private val origin: String = BuildConfig.GUIDE_API_URL) {
                 Coordinates(place.getDouble("latitude"), place.getDouble("longitude")),
                 place.nullableInt("avgVisitDurationSeconds"), place.nullableString("opensAt"),
                 place.nullableString("closesAt"), place.getBoolean("isOpen24h"),
+                place.nullableString("openingHoursNote"), place.optBoolean("coordinatesApproximate"),
             )
         }
     }
@@ -85,6 +90,14 @@ class GuideApi(private val origin: String = BuildConfig.GUIDE_API_URL) {
     fun preview(start: Coordinates, places: Collection<String>): WalkRoute {
         val body = JSONObject().put("start", start.asRequest()).put("placeIds", JSONArray(places))
         return WalkRoute.parse(request("/api/v1/routes/preview", body))
+    }
+
+    fun suggest(start: Coordinates, categories: Collection<String>, timeBudgetMinutes: Int): WalkRoute {
+        val body = JSONObject()
+            .put("start", start.asRequest())
+            .put("categorySlugs", JSONArray(categories))
+            .put("timeBudgetMinutes", timeBudgetMinutes)
+        return WalkRoute.parse(request("/api/v1/routes/suggest", body))
     }
 
     private fun request(path: String, body: JSONObject? = null): String {
@@ -102,7 +115,11 @@ class GuideApi(private val origin: String = BuildConfig.GUIDE_API_URL) {
             return when (connection.responseCode) {
                 200 -> connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 404 -> throw GuideApiException("Место больше не доступно.")
-                422 -> throw GuideApiException("Пеший маршрут через выбранные места не найден.")
+                422 -> throw GuideApiException(if (path.endsWith("/suggest")) {
+                    "Не удалось подобрать прогулку на выбранное время. Измените время или интересы."
+                } else {
+                    "Пеший маршрут через выбранные места не найден."
+                })
                 503 -> throw GuideApiException("Маршрутизатор временно недоступен.")
                 else -> throw GuideApiException("Сервер не смог обработать запрос.")
             }
