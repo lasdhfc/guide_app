@@ -13,13 +13,16 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
+    "@fastify/rate-limit": "^10.3.0",
     "@fastify/swagger": "^9.0.0",
     "fastify": "^5.0.0",
     "leaflet": "^1.9.4",
+    "nodemailer": "^10.6.7",
     "pg": "^8.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.0.0",
     "typescript": "~5.9.0"
   }

@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { buildApp } from './app.js';
+import { authOptionsFromEnv } from './mail.js';
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
@@ -12,7 +13,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const db = new Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 3000 });
-const app = await buildApp(db, true, process.env.GRAPHHOPPER_URL);
+const app = await buildApp(db, true, process.env.GRAPHHOPPER_URL, authOptionsFromEnv(process.env));
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

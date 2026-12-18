@@ -1,23 +1,20 @@
 import swagger from '@fastify/swagger';
+import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyError } from 'fastify';
 import { createReadStream } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Pool } from 'pg';
-import { findPlace, findPlaces, listCategories, listPlaces } from './catalog.js';
+import { findPlace, listCategories, listPlaces } from './catalog.js';
 import { GraphHopper, GraphHopperError, type Point } from './graphhopper.js';
 import { planWalk } from './walk.js';
 import { openPhoto, photoUrl } from './photos.js';
-
-const slug = { type: 'string', pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', maxLength: 64 };
-const uuid = { type: 'string', format: 'uuid' };
-const nullableText = { type: 'string', nullable: true };
-const nullableSeconds = { type: 'integer', minimum: 0, nullable: true };
-const latitude = { type: 'number', minimum: -90, maximum: 90 };
-const longitude = { type: 'number', minimum: -180, maximum: 180 };
-const pointSchema = {
-  type: 'object', required: ['latitude', 'longitude'], properties: { latitude, longitude },
-};
-const startAtSchema = { type: 'string', format: 'date-time', description: 'Время выхода. По умолчанию используется время запроса.' };
+import { slug, uuid, nullableText, nullableSeconds, latitude, longitude, pointSchema, startAtSchema, errorSchema, previewBodySchema, previewSchema } from './schemas.js';
+import { ApiError } from './api-error.js';
+import { AuthService } from './auth.js';
+import { registerAuthRoutes } from './auth-routes.js';
+import { registerWalkRoutes } from './walk-routes.js';
+import type { AuthOptions } from './mail.js';
+import { previewSelectedRoute } from './route-service.js';
 
 const categorySchema = {
   type: 'object',
@@ -55,22 +52,6 @@ const placeSchema = {
   },
 };
 
-const errorSchema = {
-  type: 'object',
-  required: ['message'],
-  properties: { message: { type: 'string' } },
-};
-
-const previewBodySchema = {
-  type: 'object',
-  required: ['start', 'placeIds'],
-  properties: {
-    start: pointSchema,
-    placeIds: { type: 'array', minItems: 1, maxItems: 20, uniqueItems: true, items: uuid },
-    startAt: startAtSchema,
-  },
-};
-
 const suggestBodySchema = {
   type: 'object',
   required: ['start', 'timeBudgetMinutes'],
@@ -82,49 +63,21 @@ const suggestBodySchema = {
   },
 };
 
-const previewSchema = {
-  type: 'object',
-  required: [
-    'orderedPlaceIds', 'distanceMeters', 'walkingTimeSeconds', 'visitTimeSeconds',
-    'waitingTimeSeconds', 'startAt', 'totalTimeSeconds', 'placeIdsWithoutVisitTime',
-    'placeIdsWithoutOpeningHours', 'placeIdsRequiringBooking', 'geometry',
-  ],
-  properties: {
-    orderedPlaceIds: { type: 'array', items: uuid },
-    distanceMeters: { type: 'integer', minimum: 0 },
-    walkingTimeSeconds: { type: 'integer', minimum: 0 },
-    visitTimeSeconds: { type: 'integer', minimum: 0 },
-    waitingTimeSeconds: { type: 'integer', minimum: 0 },
-    startAt: { type: 'string', format: 'date-time' },
-    totalTimeSeconds: nullableSeconds,
-    placeIdsWithoutVisitTime: { type: 'array', items: uuid },
-    placeIdsWithoutOpeningHours: { type: 'array', items: uuid },
-    placeIdsRequiringBooking: { type: 'array', items: uuid },
-    geometry: {
-      type: 'object',
-      required: ['type', 'coordinates'],
-      properties: {
-        type: { type: 'string', enum: ['LineString'] },
-        coordinates: {
-          type: 'array', minItems: 2,
-          items: { type: 'array', minItems: 2, maxItems: 2, items: { type: 'number' } },
-          description: 'Координаты GeoJSON в порядке [долгота, широта].',
-        },
-      },
-    },
-  },
-};
-
-export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http://127.0.0.1:8989') {
+export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http://127.0.0.1:8989', authOptions?: AuthOptions) {
   const app = Fastify({ logger });
   const router = new GraphHopper(graphhopperUrl);
+  const auth = new AuthService(db, authOptions);
   const photosDirectory = process.env.GUIDE_PHOTOS_DIR ?? fileURLToPath(new URL('../.local/photos/', import.meta.url));
   db.on('error', (err) => app.log.error({ err }, 'Idle PostgreSQL connection failed'));
   app.addHook('onClose', async () => db.end());
 
   await app.register(swagger, {
-    openapi: { info: { title: 'Тюмень · API путеводителя', version: '0.1.0' } },
+    openapi: {
+      info: { title: 'Тюмень · API путеводителя', version: '0.1.0' },
+      components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+    },
   });
+  await app.register(rateLimit, { global: false });
   const demo = new URL('../demo/', import.meta.url);
   const leaflet = import.meta.resolve('leaflet');
   for (const [path, type, file] of [
@@ -139,6 +92,13 @@ export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http:
   app.get('/demo', { schema: { hide: true } }, (_request, reply) => reply.redirect('/demo/'));
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
+    if (error instanceof ApiError) {
+      return reply.code(error.statusCode).send({ message: error.message });
+    }
+    if (error instanceof GraphHopperError) {
+      request.log.warn({ err: error }, 'Walking router unavailable');
+      return reply.code(503).send({ message: 'Walking router unavailable' });
+    }
     if (error.statusCode && error.statusCode >= 400 && error.statusCode < 500) {
       return reply.code(error.statusCode).send({ message: error.message });
     }
@@ -227,34 +187,7 @@ export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http:
       body: previewBodySchema,
       response: { 200: previewSchema, 400: errorSchema, 404: errorSchema, 422: errorSchema, 500: errorSchema, 503: errorSchema },
     },
-  }, async (request, reply) => {
-    const startAt = request.body.startAt === undefined ? new Date() : new Date(request.body.startAt);
-    if (!Number.isFinite(startAt.getTime())) {
-      return reply.code(400).send({ message: 'Invalid startAt' });
-    }
-    const ids = request.body.placeIds.map(id => id.toLowerCase());
-    if (new Set(ids).size < ids.length) {
-      return reply.code(400).send({ message: 'Place ids must be unique' });
-    }
-
-    const byId = new Map((await findPlaces(db, ids)).map(place => [place.id, place]));
-    const places = [];
-    for (const id of ids) {
-      const place = byId.get(id);
-      if (!place) return reply.code(404).send({ message: 'One or more places were not found' });
-      places.push(place);
-    }
-
-    try {
-      const route = await planWalk(router, request.body.start, places, startAt);
-      if (!route) return reply.code(422).send({ message: 'No walking route through the selected places' });
-      return route;
-    } catch (err) {
-      if (!(err instanceof GraphHopperError)) throw err;
-      request.log.warn({ err }, 'Walking router unavailable');
-      return reply.code(503).send({ message: 'Walking router unavailable' });
-    }
-  });
+  }, request => previewSelectedRoute(db, router, request.body));
 
   app.post<{ Body: { start: Point; categorySlugs?: string[]; timeBudgetMinutes: number; startAt?: string } }>('/api/v1/routes/suggest', {
     schema: {
@@ -290,6 +223,8 @@ export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http:
     }
   });
 
+  registerAuthRoutes(app, auth);
+  registerWalkRoutes(app, db, router, auth);
   app.get('/openapi.json', { schema: { hide: true } }, () => app.swagger());
   return app;
 }
