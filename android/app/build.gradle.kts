@@ -2,11 +2,6 @@ plugins {
     id("com.android.application") version "9.0.1"
 }
 
-val apiUrl = providers.gradleProperty("guideApiUrl").orElse("http://10.0.2.2:3000").get().trimEnd('/')
-require(Regex("https?://[A-Za-z0-9.:-]+").matches(apiUrl)) {
-    "guideApiUrl must be an HTTP(S) origin, for example http://10.0.2.2:3000"
-}
-
 android {
     namespace = "ru.guideapp.tyumen"
     compileSdk = 36
@@ -18,11 +13,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "GUIDE_API_URL", "\"$apiUrl\"")
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     compileOptions {

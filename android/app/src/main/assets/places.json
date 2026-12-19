@@ -1,0 +1,1492 @@
+[
+  {
+    "id": "568ef14d-a828-5bee-93dc-bcc471dd628e",
+    "name": "Александровский сад",
+    "summary": "Историческая зелёная зона для прогулок и отдыха. Интересен спокойной атмосферой и расположением в городской среде.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.158145,
+    "longitude": 65.56739,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 2400,
+    "minGpsDwellSeconds": 600,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "33071b9b-1c73-5bb2-8344-cb540bf625f4",
+    "name": "Арт-пространство «Дом сказки Ершова»",
+    "summary": "Пространство, посвящённое сказкам Петра Ершова, литературе и творчеству местных мастеров. Есть выставки, интерактивная зона и мероприятия.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1577,
+    "longitude": 65.5387,
+    "category": {
+      "slug": "culture",
+      "name": "Театры и культура"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": "12:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Пт–Вс 12:00–19:00; для групп — по записи Вт–Вс 09:00–19:00",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "af9e742d-ef9a-5270-b810-e861b8b5b74f",
+    "name": "Вознесенско-Георгиевский храм",
+    "summary": "Исторический храм на берегу Туры, известный архитектурным обликом и расположением в старой части города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.165764,
+    "longitude": 65.522042,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1800,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "09:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ежедневно 09:00–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "32aa9771-5eea-522e-bea1-aed5a022951b",
+    "name": "Гилёвская роща",
+    "summary": "Большой природный парк с лесными дорожками, местами отдыха, веломаршрутами и водоёмом. Подходит для продолжительных прогулок.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.126028,
+    "longitude": 65.631137,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 5400,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "5bfd5c90-dd5d-57aa-b566-7db60c63a1dd",
+    "name": "Городской парк культуры и отдыха",
+    "summary": "Зелёная зона в центральной части города с прогулочными дорожками, аттракционами и зонами отдыха.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.151157,
+    "longitude": 65.536631,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 5400,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "ff7d773c-6bb8-5837-aa22-9907853eed08",
+    "name": "Дом А. Т. Рогозина",
+    "summary": "Один из исторических домов на улице Дзержинского, интересный как часть сохранившейся купеческой застройки.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.158662,
+    "longitude": 65.540706,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "6bd3f72c-b04b-5106-9e86-6d507f68322a",
+    "name": "Дом В. С. Поповой",
+    "summary": "Исторический жилой дом начала XX века с необычной архитектурной композицией и угловым эркером.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1595,
+    "longitude": 65.5318,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "db307918-cfc8-5dff-a837-52fc42ab3877",
+    "name": "Дом С. С. Бровцына",
+    "summary": "Деревянный особняк с резными декоративными элементами. Особый интерес представляет история его владельца и строительства дома.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.156359,
+    "longitude": 65.536225,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "823bd021-5fdd-50a3-ac27-773d2bb3d03d",
+    "name": "Дом Ф. А. Маковецкого — Д. Т. Горбунова",
+    "summary": "Воссозданный деревянный особняк с декоративной резьбой и характерными чертами купеческой архитектуры.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.156915,
+    "longitude": 65.537086,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "fac55983-de81-54aa-9b1e-437f8993dccb",
+    "name": "Дом Ф. И. Рубцова — центр деревянной архитектуры",
+    "summary": "Исторический деревянный дом, позволяющий познакомиться с характерными особенностями тюменского деревянного зодчества.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1571,
+    "longitude": 65.5375,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "69df7ee6-f11a-50dc-8572-31d50ebe3898",
+    "name": "Дом купцов Чираловых",
+    "summary": "Исторический деревянный купеческий дом с выразительной резьбой и декоративным оформлением фасадов.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.159707,
+    "longitude": 65.531633,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "fb3ded5e-b6aa-5507-892f-f7413679b5f4",
+    "name": "Дом с кариатидами",
+    "summary": "Необычное историческое здание с выразительными декоративными элементами фасада. Интересно поклонникам архитектуры и городских деталей.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.170437,
+    "longitude": 65.509204,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "eb97b7cb-cfda-5137-b5be-baa74077448b",
+    "name": "Затюменский экопарк",
+    "summary": "Природная территория с лесными маршрутами, прогулочными дорожками, спортивными и рекреационными зонами.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.165236,
+    "longitude": 65.47359,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 7200,
+    "minGpsDwellSeconds": 1800,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "005f3673-0ab3-5c0b-998f-21d18f9a7421",
+    "name": "Знаменский кафедральный собор",
+    "summary": "Один из наиболее узнаваемых православных храмов Тюмени. Интересен архитектурой, внутренним убранством и историей.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.158862,
+    "longitude": 65.531977,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1800,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "08:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ежедневно 08:00–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "3e0614b5-5368-59d5-8905-58cbb1db034d",
+    "name": "Историческая площадь",
+    "summary": "Место основания Тюмени, связанное с ранней историей города. Здесь находятся памятные объекты и начинается знакомство с историческим центром.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.163758,
+    "longitude": 65.518859,
+    "category": {
+      "slug": "history",
+      "name": "История"
+    },
+    "avgVisitDurationSeconds": 1500,
+    "minGpsDwellSeconds": 600,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "868bd6d5-b50f-5955-ae03-0674169f3daa",
+    "name": "Исторический парк «Россия — Моя история»",
+    "summary": "Мультимедийный музейный комплекс с интерактивными экспозициями об истории России. Подходит для продолжительного познавательного посещения.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.153003,
+    "longitude": 65.548382,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 5400,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": "10:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Вт–Вс 10:00–19:00, Пн — выходной",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "9e59cd74-5c63-5fc5-a5e8-7b18598d1ea2",
+    "name": "Лесопарк имени Гагарина",
+    "summary": "Зелёная зона с лесными тропами и возможностями для прогулок на природе вдали от плотной городской застройки.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.172382,
+    "longitude": 65.621697,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 5400,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "d9559b4f-1769-528a-86b9-9c34268e826f",
+    "name": "Мемориальная доска Николаю Кузнецову",
+    "summary": "Памятный объект, связанный с советским разведчиком Николаем Кузнецовым и его пребыванием в Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.160247,
+    "longitude": 65.5276,
+    "category": {
+      "slug": "monuments",
+      "name": "Памятники"
+    },
+    "avgVisitDurationSeconds": 600,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "35e26ccc-a862-4508-a9e1-9aeebe28f427",
+    "name": "Мост Влюблённых",
+    "summary": "Пешеходный вантовый мост через Туру. Популярное место для фотографий и прогулок, откуда открывается вид на набережную.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.164212,
+    "longitude": 65.52194,
+    "category": {
+      "slug": "unusual",
+      "name": "Необычные места"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "57a15918-2ab9-58f8-844c-7bbc6103483d",
+    "name": "Музей «Городская Дума»",
+    "summary": "Музей истории Тюмени и региона, где представлены экспозиции по истории города, его развитию и известным жителям.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.163104,
+    "longitude": 65.519353,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": "11:00",
+    "closesAt": "20:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Вт–Вс 11:00–20:00, Пн — выходной",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "a88959e5-5ced-4bb3-9e90-d5dd3c877780",
+    "name": "Музей «Дом Машарова»",
+    "summary": "Музей в историческом доме, рассказывающий о жизни купеческой семьи и быте Тюмени конца XIX — начала XX века.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.157998,
+    "longitude": 65.526342,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": "11:00",
+    "closesAt": "20:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ср–Вс 11:00–20:00, Пн–Вт — выходные",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "30a443fa-4c8e-5712-ac2a-55db2db91f37",
+    "name": "Музей кузнечного мастерства",
+    "summary": "Действующая кузница и музей ремесла, где можно познакомиться с кузнечным делом, старинными инструментами и изделиями мастеров.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1779,
+    "longitude": 65.4758,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "По предварительной записи",
+    "requiresBooking": true,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "8cebfece-0a1c-538c-b6e0-e06b51cef494",
+    "name": "Музей советского быта «Наша история»",
+    "summary": "Небольшой музей с предметами повседневной жизни советского периода. Посещение позволяет увидеть вещи, которыми пользовались несколько поколений назад.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1535,
+    "longitude": 65.541,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 2700,
+    "minGpsDwellSeconds": 900,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ср–Пт 17:00–20:00, Сб–Вс 12:00–16:00; Пн–Вт — выходные. По записи",
+    "requiresBooking": true,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "08ed7f6d-94ef-5718-94aa-db7ed6f3c532",
+    "name": "Музейный комплекс имени И. Я. Словцова",
+    "summary": "Крупный музейный комплекс с художественными, историческими и археологическими коллекциями. Один из главных культурных объектов города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.153841,
+    "longitude": 65.55057,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 7200,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": "11:00",
+    "closesAt": "20:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Вт–Вс 11:00–20:00, Пн — выходной",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "71a80dca-528d-446d-bb07-5b3e8b9cfb8e",
+    "name": "Набережная реки Туры",
+    "summary": "Одна из главных визитных карточек города. Многоуровневая набережная с прогулочными дорожками, лестницами, смотровыми площадками и видом на реку.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.163091,
+    "longitude": 65.522542,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "81c46d4f-da2e-56cc-bd98-bc12eee51050",
+    "name": "Особняк Дворянского собрания",
+    "summary": "Историческое здание, связанное с общественной и культурной жизнью дореволюционной Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.160952,
+    "longitude": 65.543464,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "b68928eb-042c-50d6-9aed-57e3d047b69a",
+    "name": "Памятник «Мама»",
+    "summary": "Скульптурная композиция, посвящённая материнству и семейным ценностям. Необычный объект для короткой остановки и фотографий.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1575,
+    "longitude": 65.548,
+    "category": {
+      "slug": "monuments",
+      "name": "Памятники"
+    },
+    "avgVisitDurationSeconds": 600,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "dc96572e-b311-542b-9c69-63419a0c89b8",
+    "name": "Памятник А. И. Текутьеву",
+    "summary": "Памятник одному из известных городских предпринимателей и благотворителей, сыгравших важную роль в развитии Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.139733,
+    "longitude": 65.564933,
+    "category": {
+      "slug": "monuments",
+      "name": "Памятники"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "a6433a56-9365-525c-a581-210bfcecdf7f",
+    "name": "Памятник Филофею Лещинскому",
+    "summary": "Памятник церковному деятелю, связанному с историей освоения Сибири и развитием православия в регионе.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.169857,
+    "longitude": 65.512365,
+    "category": {
+      "slug": "monuments",
+      "name": "Памятники"
+    },
+    "avgVisitDurationSeconds": 600,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "b09811c8-051a-5f63-b8b9-2340e7f42971",
+    "name": "Пешеходная улица Дзержинского",
+    "summary": "Историческая улица с купеческими особняками, деревянной резьбой, архитектурными памятниками и сувенирными точками.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.158494,
+    "longitude": 65.539637,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 2400,
+    "minGpsDwellSeconds": 900,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "fbf9be2b-d09a-5a3a-836a-fce9e2ef5308",
+    "name": "Площадь Памяти",
+    "summary": "Мемориальное пространство, посвящённое памяти жителей и защитников Отечества. Подходит для исторического и мемориального маршрута.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.136235,
+    "longitude": 65.565014,
+    "category": {
+      "slug": "monuments",
+      "name": "Памятники"
+    },
+    "avgVisitDurationSeconds": 1800,
+    "minGpsDwellSeconds": 600,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "ee127547-ab4c-5e7e-aae4-1af09b2e6c5d",
+    "name": "Свято-Троицкий монастырь",
+    "summary": "Один из старейших православных монастырей Сибири. Исторический архитектурный комплекс, имеющий большое значение для религиозной и культурной истории Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.169857,
+    "longitude": 65.512365,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 2400,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "07:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ежедневно 07:00–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "ba63ee44-f013-5423-b0e6-304df7a57452",
+    "name": "Сквер 400-летия Тюмени",
+    "summary": "Общественное пространство, посвящённое юбилею города. Подходит для спокойной прогулки и отдыха.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.145584,
+    "longitude": 65.556494,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 2400,
+    "minGpsDwellSeconds": 600,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "9ccc3c0d-d922-5813-9375-5444ef3a7aba",
+    "name": "Сквер Авиаторов",
+    "summary": "Мемориальное общественное пространство, связанное с историей авиации и людьми, внёсшими вклад в её развитие.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.151,
+    "longitude": 65.56,
+    "category": {
+      "slug": "history",
+      "name": "История"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "3036aa44-903c-5c80-ae4c-c35cf3f04f01",
+    "name": "Сквер Борцов революции",
+    "summary": "Исторический сквер с памятником участникам революционных событий. Интересен как место, связанное с историей города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.159765,
+    "longitude": 65.52892,
+    "category": {
+      "slug": "history",
+      "name": "История"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "ad8decf5-b957-5229-ad90-af2e01e3b65e",
+    "name": "Сквер Нефтяников",
+    "summary": "Небольшой городской сквер с тематическими скульптурами, связанными с нефтяной промышленностью региона.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.148617,
+    "longitude": 65.548117,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "a8201020-a23c-5949-bd3b-d0850d8ef106",
+    "name": "Сквер Сибирских кошек",
+    "summary": "Необычная городская достопримечательность с позолоченными скульптурами кошек. Посвящён истории сибирских кошек, отправленных в блокадный Ленинград.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.153983,
+    "longitude": 65.536686,
+    "category": {
+      "slug": "unusual",
+      "name": "Необычные места"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "49c2550d-70d3-558f-8261-c3a7a632f78b",
+    "name": "Сквер имени Владислава Крапивина",
+    "summary": "Сквер, посвящённый известному тюменскому писателю. Может быть интересен любителям литературы и истории города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.156683,
+    "longitude": 65.528883,
+    "category": {
+      "slug": "history",
+      "name": "История"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "93ba62a5-9e20-5a01-92ef-c52c4fff392f",
+    "name": "Скульптурная композиция «12 стульев желаний»",
+    "summary": "Необычная городская достопримечательность по мотивам произведения «12 стульев». Посетители могут осмотреть стулья и загадать желание.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.153,
+    "longitude": 65.541,
+    "category": {
+      "slug": "unusual",
+      "name": "Необычные места"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "a3fe6f3c-ea81-5759-adc2-b62fa04ee5c1",
+    "name": "Спасская церковь",
+    "summary": "Исторический православный храм, расположенный в центральной части города. Представляет интерес как памятник архитектуры и часть исторического облика Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.155842,
+    "longitude": 65.531559,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1500,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "08:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ориентировочно ежедневно 08:00–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "63faed63-b263-57c0-ad59-d9dfd122c287",
+    "name": "Текутьевский бульвар",
+    "summary": "Прогулочное пространство с зелёными насаждениями и памятником А. И. Текутьеву. Подходит для небольшой прогулки.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.13984,
+    "longitude": 65.56505,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 1800,
+    "minGpsDwellSeconds": 600,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "c25bced2-d2e1-58b5-8c5e-498b0433701f",
+    "name": "Тюменская филармония",
+    "summary": "Концертная площадка для музыкальных выступлений, концертов и культурных мероприятий.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1555,
+    "longitude": 65.5335,
+    "category": {
+      "slug": "culture",
+      "name": "Театры и культура"
+    },
+    "avgVisitDurationSeconds": 7200,
+    "minGpsDwellSeconds": 1800,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Касса 10:00–20:00; мероприятия по афише",
+    "requiresBooking": true,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "6b05c456-7cd1-5c30-85b1-6504a09aae53",
+    "name": "Тюменский большой драматический театр",
+    "summary": "Один из основных театров региона. Может быть интересен как архитектурный объект и место проведения театральных постановок.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1533,
+    "longitude": 65.5458,
+    "category": {
+      "slug": "culture",
+      "name": "Театры и культура"
+    },
+    "avgVisitDurationSeconds": 7200,
+    "minGpsDwellSeconds": 1800,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Кассы и учреждение 10:00–20:00; спектакли по афише",
+    "requiresBooking": true,
+    "coordinatesApproximate": true
+  },
+  {
+    "id": "d87bc95e-ae83-5eb9-9c6e-5c0682b6f77d",
+    "name": "Тюменский театр кукол",
+    "summary": "Культурное пространство с постановками для детей и взрослых. Может стать интересной точкой семейного туристического маршрута.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.157499,
+    "longitude": 65.530421,
+    "category": {
+      "slug": "culture",
+      "name": "Театры и культура"
+    },
+    "avgVisitDurationSeconds": 5400,
+    "minGpsDwellSeconds": 1200,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Касса 09:00–19:00; представления по расписанию",
+    "requiresBooking": true,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "5539b811-b5d5-5f00-b1cc-ed0bc8b359a7",
+    "name": "Усадьба В. П. Буркова",
+    "summary": "Купеческий особняк XIX века с интересным сочетанием деревянных и каменных архитектурных элементов. Один из заметных исторических домов города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.157669,
+    "longitude": 65.538328,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 900,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточно (осмотр с улицы)",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "3b898684-78fc-5d37-9a45-e73275e1ae4d",
+    "name": "Усадьба Колокольниковых",
+    "summary": "Исторический купеческий особняк и музей, посвящённый жизни Тюмени в прошлые столетия. Можно познакомиться с бытом и культурой купеческой эпохи.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.158657,
+    "longitude": 65.528965,
+    "category": {
+      "slug": "museums",
+      "name": "Музеи"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": "11:00",
+    "closesAt": "20:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Вт–Вс 11:00–20:00, Пн — выходной",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "cbf025a3-43b2-59f8-867e-fb94fa5d0a13",
+    "name": "Храм Всех Святых",
+    "summary": "Необычная церковь-ротонда в классическом стиле. Отличается от традиционных храмов формой здания и архитектурной композицией.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.156968,
+    "longitude": 65.552028,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1500,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "08:00",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ежедневно 08:00–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "99708006-558b-5351-aab5-904c1786b2b6",
+    "name": "Цветной бульвар",
+    "summary": "Центральная прогулочная зона с фонтанами, скульптурами, аттракционами и местами отдыха. Одно из наиболее посещаемых общественных пространств Тюмени.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.151173,
+    "longitude": 65.537692,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 3600,
+    "minGpsDwellSeconds": 900,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "fb98ab48-56a2-5bc2-a5c3-ee47e48fa42e",
+    "name": "Центральная площадь",
+    "summary": "Просторная городская площадь, расположенная в центральной части Тюмени. Подходит для короткой остановки и осмотра окружающей городской застройки.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.153156,
+    "longitude": 65.54138,
+    "category": {
+      "slug": "parks",
+      "name": "Парки и природа"
+    },
+    "avgVisitDurationSeconds": 1200,
+    "minGpsDwellSeconds": 300,
+    "opensAt": null,
+    "closesAt": null,
+    "isOpen24h": true,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Круглосуточное",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  },
+  {
+    "id": "58e27596-ed69-5a7d-9561-a5299ec57c3c",
+    "name": "Церковь Михаила Архангела",
+    "summary": "Исторический храм на улице Ленина. Здание является памятником архитектуры и связано с многовековой религиозной историей города.",
+    "address": null,
+    "imageKey": null,
+    "latitude": 57.1583,
+    "longitude": 65.5256,
+    "category": {
+      "slug": "architecture",
+      "name": "Архитектура"
+    },
+    "avgVisitDurationSeconds": 1800,
+    "minGpsDwellSeconds": 600,
+    "opensAt": "07:30",
+    "closesAt": "19:00",
+    "isOpen24h": false,
+    "openWeekdays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "openingHoursNote": "Ежедневно 07:30–19:00; часы могут меняться из-за богослужений",
+    "requiresBooking": false,
+    "coordinatesApproximate": false
+  }
+]

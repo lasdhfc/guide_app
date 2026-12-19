@@ -18,6 +18,8 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
     private var selected = emptySet<String>()
     private var userLocation: Coordinates? = null
     private var route: WalkRoute? = null
+    private var manualStart: Coordinates? = null
+    var onStartPick: ((Coordinates) -> Unit)? = null
     private var shouldFitRoute = true
 
     init {
@@ -28,6 +30,11 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
                 renderer.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(57.155, 65.533), 13.5))
             }
             renderer.addOnMapClickListener { point ->
+                val pick = onStartPick
+                if (pick != null) {
+                    pick(Coordinates(point.latitude, point.longitude))
+                    return@addOnMapClickListener true
+                }
                 val screenPoint = renderer.projection.toScreenLocation(point)
                 val place = renderer.queryRenderedFeatures(screenPoint, "place-points").firstOrNull()
                 val id = place?.getStringProperty("id")
@@ -43,11 +50,12 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
         }
     }
 
-    fun show(places: List<Place>, selected: Set<String>, location: Coordinates?, route: WalkRoute?) {
+    fun show(places: List<Place>, selected: Set<String>, location: Coordinates?, route: WalkRoute?, start: Coordinates?) {
         if (this.route !== route) shouldFitRoute = true
         this.places = places
         this.selected = selected
         this.userLocation = location
+        this.manualStart = start
         this.route = route
         render()
     }
@@ -72,6 +80,7 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
         }
         mapStyle.getSourceAs<GeoJsonSource>("places")?.setGeoJson(collection(markers))
         mapStyle.getSourceAs<GeoJsonSource>("position")?.setGeoJson(collection(listOfNotNull(userLocation?.let { feature(point(it)) })))
+        mapStyle.getSourceAs<GeoJsonSource>("manual-start")?.setGeoJson(collection(listOfNotNull(manualStart?.let { feature(point(it)) })))
         mapStyle.getSourceAs<GeoJsonSource>("route")?.setGeoJson(collection(listOfNotNull(route?.let { feature(it.geometry) })))
         view.post { fitRoute() }
     }

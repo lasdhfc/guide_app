@@ -20,6 +20,10 @@ import android.view.WindowInsets
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.FrameLayout
+import android.widget.EditText
+import android.text.InputType
+import java.text.DateFormat
+import java.util.Date
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -37,7 +41,12 @@ import kotlin.math.roundToInt
 class MainActivity : Activity() {
     private enum class Stage { PLANNING, WALKING, FINISHED }
 
-    private val api = GuideApi()
+    private val api by lazy { GuideApi(this) }
+    private val accounts by lazy { LocalAccounts(this) }
+    private var user: LocalAccounts.User? = null
+    private var walkId: String? = null
+    private var manualStart: Coordinates? = null
+    private val start: Coordinates? get() = manualStart ?: location
     private val worker = Executors.newSingleThreadExecutor()
     private val selected = linkedSetOf<String>()
     private val visited = linkedSetOf<String>()
@@ -62,7 +71,10 @@ class MainActivity : Activity() {
     private lateinit var mapTab: Button
     private lateinit var listTab: Button
     private lateinit var filter: Button
-    private lateinit var suggest: Button
+    private lateinit var manual: Button
+    private lateinit var undo: Button
+    private lateinit var passport: Button
+    private lateinit var account: Button
     private lateinit var status: TextView
     private lateinit var details: TextView
     private lateinit var primary: Button
@@ -88,6 +100,7 @@ class MainActivity : Activity() {
             stage = Stage.valueOf(it.getString("stage", Stage.PLANNING.name))
             showList = it.getBoolean("showList")
             route = it.getString("route")?.let(WalkRoute::parse)
+            if (it.containsKey("manualLat")) manualStart = Coordinates(it.getDouble("manualLat"), it.getDouble("manualLon"))
         }
 
         MapLibre.getInstance(applicationContext)
@@ -95,10 +108,13 @@ class MainActivity : Activity() {
         map = GuideMap(MapView(this), savedInstanceState?.getBundle("map")) { id ->
             places.firstOrNull { it.id == id }?.let(::showPlace)
         }
+        user = accounts.currentUser()
+        user?.let(::restoreWalk) ?: resetWalk()
         createScreen()
         renderPlaces()
         renderControls()
         loadPlaces()
+        if (user == null) showAccountDialog() else if (savedInstanceState == null) offerLocation()
     }
 
     override fun onStart() {
@@ -144,6 +160,7 @@ class MainActivity : Activity() {
         outState.putString("stage", stage.name)
         outState.putBoolean("showList", showList)
         outState.putString("route", route?.json)
+        manualStart?.let { outState.putDouble("manualLat", it.latitude); outState.putDouble("manualLon", it.longitude) }
         outState.putBundle("map", Bundle().also(map.view::onSaveInstanceState))
     }
 
@@ -151,7 +168,7 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(code, permissions, results)
         if (code != LOCATION_REQUEST) return
         if (hasLocationPermission()) startLocation() else {
-            locationMessage = "Для старта маршрута нужен доступ к геопозиции."
+            locationMessage = "Можно выбрать старт на карте."
             renderControls()
         }
     }
@@ -169,6 +186,12 @@ class MainActivity : Activity() {
             insets
         }
         root.addView(label("Прогулка по Тюмени", 23, bold = true))
+        val profile = row()
+        passport = action("Паспорт") { showPassport() }
+        account = action("Аккаунт") { showProfile() }
+        profile.addView(passport, weight())
+        profile.addView(account, weight())
+        root.addView(profile)
         val tabs = row()
         mapTab = action("Карта") { showList = false; renderPlaces(); renderControls() }
         listTab = action("Места") { showList = true; renderPlaces(); renderControls() }
@@ -198,14 +221,18 @@ class MainActivity : Activity() {
         details = label("", 14)
         root.addView(status)
         root.addView(details)
-        suggest = action("") { calculateRoute(recommend = true) }
-        root.addView(suggest)
+        val startActions = row()
+        manual = action("Старт на карте") { chooseManualStart() }
+        gps = action("Геопозиция") { useGpsStart() }
+        startActions.addView(manual, weight())
+        startActions.addView(gps, weight())
+        root.addView(startActions)
+        undo = action("Отменить последнюю отметку") { undoVisit() }
+        root.addView(undo)
         val actions = row()
         primary = action("") { primaryAction() }
-        gps = action("Геопозиция") { requestLocation() }
         secondary = action("") { secondaryAction() }
         actions.addView(primary, LinearLayout.LayoutParams(0, -2, 1.65f))
-        actions.addView(gps, weight())
         actions.addView(secondary, weight())
         root.addView(actions)
         setContentView(root)
@@ -223,7 +250,7 @@ class MainActivity : Activity() {
                     placesReady = true
                     if (stage == Stage.PLANNING && selected.retainAll(it.map(Place::id).toSet())) invalidateRoute()
                     categories = categories.intersect(it.map { place -> place.category.slug }.toSet())
-                }.onFailure { placeError = message(it, "Не удалось загрузить места. Проверьте подключение к серверу.") }
+                }.onFailure { placeError = message(it, "Не удалось прочитать встроенный каталог мест.") }
                 renderPlaces()
                 renderControls()
             }
@@ -241,7 +268,7 @@ class MainActivity : Activity() {
         map.view.visibility = if (showList) View.INVISIBLE else View.VISIBLE
         attributionView.visibility = if (showList) View.GONE else View.VISIBLE
         list.visibility = if (showList) View.VISIBLE else View.GONE
-        map.show(visible, selected, location, route)
+        map.show(visible, selected, location, route, manualStart)
         if (!showList) return
 
         cards.removeAllViews()
@@ -336,7 +363,7 @@ class MainActivity : Activity() {
                     selected.add(place.id)
                 }
                 invalidateRoute()
-                if (recalculate && selected.isNotEmpty() && location != null) {
+                if (recalculate && selected.isNotEmpty() && start != null) {
                     calculateRoute()
                 } else {
                     renderPlaces()
@@ -352,13 +379,14 @@ class MainActivity : Activity() {
         listTab.isEnabled = !showList
         filter.visibility = if (stage == Stage.PLANNING) View.VISIBLE else View.GONE
         filter.isEnabled = places.isNotEmpty()
-        gps.visibility = if (stage == Stage.PLANNING && placeError == null && location == null) View.VISIBLE else View.GONE
+        gps.visibility = if (stage == Stage.PLANNING) View.VISIBLE else View.GONE
+        manual.visibility = gps.visibility
+        undo.visibility = if (stage == Stage.WALKING && visited.isNotEmpty()) View.VISIBLE else View.GONE
+        passport.isEnabled = user != null && placesReady
+        account.isEnabled = user != null
         secondary.visibility = View.GONE
         primary.isEnabled = true
         val calculation = route
-        suggest.visibility = if (stage == Stage.PLANNING && placeError == null) View.VISIBLE else View.GONE
-        suggest.text = "Подобрать маршрут · ${budgetLabel(timeBudgetMinutes)}"
-        suggest.isEnabled = places.isNotEmpty() && location != null && !loadingRoute
         when (stage) {
             Stage.PLANNING -> {
                 status.text = when {
@@ -366,15 +394,17 @@ class MainActivity : Activity() {
                     !placesReady -> "Загружаем места…"
                     else -> "Выбрано мест · ${selected.size}"
                 }
-                details.text = placeError ?: routeError ?: calculation?.let(::routeDetails) ?: locationMessage
-                    ?: if (location == null) "Для расчёта укажите геопозицию." else ""
+                details.text = placeError ?: routeError ?: calculation?.let(::routeDetails)
+                    ?: if (map.onStartPick != null) "Нажмите на карту, чтобы выбрать старт."
+                    else if (manualStart != null) "Старт выбран на карте."
+                    else locationMessage ?: if (start == null) "Выберите старт на карте или включите геопозицию." else ""
                 primary.text = when {
                     placeError != null -> "Повторить"
                     loadingRoute -> "Строим маршрут…"
                     calculation != null -> "Начать прогулку"
                     else -> "Построить маршрут"
                 }
-                primary.isEnabled = placeError != null || (selected.isNotEmpty() && location != null && !loadingRoute)
+                primary.isEnabled = placeError != null || (user != null && selected.isNotEmpty() && start != null && !loadingRoute && map.onStartPick == null)
                 if (calculation != null) {
                     secondary.visibility = View.VISIBLE
                     secondary.text = "Пересчитать"
@@ -400,27 +430,29 @@ class MainActivity : Activity() {
         details.visibility = if (details.text.isEmpty()) View.GONE else View.VISIBLE
     }
 
-    private fun primaryAction() = when (stage) {
-        Stage.PLANNING -> when {
-            placeError != null -> loadPlaces()
-            route == null -> calculateRoute()
-            else -> { stage = Stage.WALKING; renderPlaces(); renderControls() }
-        }
-        Stage.WALKING -> {
-            val next = nextPlaceId()
-            if (next == null) finishWalk() else {
-                visited.add(next)
+    private fun primaryAction() {
+        when (stage) {
+            Stage.PLANNING -> when {
+                placeError != null -> loadPlaces()
+                route == null -> calculateRoute()
+                else -> beginWalk()
+            }
+            Stage.WALKING -> {
+                val next = nextPlaceId()
+                if (next == null) finishWalk() else {
+                    val current = user ?: return
+                    val id = walkId ?: return
+                    accounts.mark(current, id, next)
+                    visited.add(next)
+                    renderPlaces()
+                    renderControls()
+                }
+            }
+            Stage.FINISHED -> {
+                resetWalk()
                 renderPlaces()
                 renderControls()
             }
-        }
-        Stage.FINISHED -> {
-            selected.clear()
-            visited.clear()
-            invalidateRoute()
-            stage = Stage.PLANNING
-            renderPlaces()
-            renderControls()
         }
     }
 
@@ -429,6 +461,10 @@ class MainActivity : Activity() {
     }
 
     private fun finishWalk() {
+        val current = user ?: return
+        val id = walkId ?: return
+        accounts.finish(current, id)
+        walkId = null
         stage = Stage.FINISHED
         renderControls()
     }
@@ -442,12 +478,10 @@ class MainActivity : Activity() {
         routeError = null
     }
 
-    private fun calculateRoute(recommend: Boolean = false) {
-        val start = location ?: return
+    private fun calculateRoute() {
+        val start = start ?: return
         val ids = selected.toList()
-        if ((!recommend && ids.isEmpty()) || loadingRoute) return
-        val interests = categories
-        val budget = timeBudgetMinutes
+        if (ids.isEmpty() || loadingRoute) return
         val request = ++routeRequest
         route = null
         routeError = null
@@ -456,16 +490,12 @@ class MainActivity : Activity() {
         renderControls()
         worker.execute {
             val result = runCatching {
-                if (recommend) api.suggest(start, interests, budget) else api.preview(start, ids)
+                api.preview(start, ids)
             }
             runOnUiThread {
                 if (isDestroyed || request != routeRequest) return@runOnUiThread
                 loadingRoute = false
                 result.onSuccess {
-                    if (recommend) {
-                        selected.clear()
-                        selected.addAll(it.placeIds)
-                    }
                     route = it
                     showList = false
                 }.onFailure { routeError = message(it, "Не удалось построить маршрут. Попробуйте ещё раз.") }
@@ -473,6 +503,149 @@ class MainActivity : Activity() {
                 renderControls()
             }
         }
+    }
+
+    private fun resetWalk() {
+        selected.clear()
+        visited.clear()
+        walkId = null
+        stage = Stage.PLANNING
+        manualStart = null
+        invalidateRoute()
+        if (::map.isInitialized) map.onStartPick = null
+    }
+
+    private fun restoreWalk(current: LocalAccounts.User) {
+        val active = accounts.activeWalk(current) ?: return
+        walkId = active.id
+        route = active.route
+        selected.clear()
+        selected.addAll(active.route.placeIds)
+        visited.clear()
+        visited.addAll(active.visited)
+        stage = Stage.WALKING
+    }
+
+    private fun beginWalk() {
+        val current = user ?: return
+        val planned = route ?: return
+        walkId = accounts.begin(current, planned)
+        stage = Stage.WALKING
+        renderPlaces()
+        renderControls()
+    }
+
+    private fun undoVisit() {
+        val current = user ?: return
+        val id = walkId ?: return
+        val place = route?.placeIds?.lastOrNull { it in visited } ?: return
+        accounts.undo(current, id, place)
+        visited.remove(place)
+        renderPlaces()
+        renderControls()
+    }
+
+    private fun showAccountDialog() {
+        val fields = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        val email = EditText(this).apply { hint = "Почта"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS }
+        val password = EditText(this).apply { hint = "Пароль"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }
+        val error = label("При регистрации — пароль от 15 символов. Аккаунт хранится на этом телефоне.", 13)
+        fields.addView(email)
+        fields.addView(password)
+        fields.addView(error)
+        val dialog = AlertDialog.Builder(this).setTitle("Аккаунт путеводителя")
+            .setView(fields).setPositiveButton("Войти", null).setNeutralButton("Регистрация", null)
+            .setCancelable(false).create()
+        dialog.show()
+        val login = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        val register = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+        fun authenticate(create: Boolean) {
+            login.isEnabled = false
+            register.isEnabled = false
+            error.text = "Проверяем данные…"
+            val address = email.text.toString()
+            val secret = password.text.toString()
+            worker.execute {
+                val result = runCatching { accounts.authenticate(address, secret, create) }
+                runOnUiThread {
+                    if (isDestroyed) return@runOnUiThread
+                    result.onSuccess { current ->
+                        user = current
+                        resetWalk()
+                        restoreWalk(current)
+                        password.text.clear()
+                        dialog.dismiss()
+                        renderPlaces()
+                        renderControls()
+                        offerLocation()
+                    }.onFailure {
+                        error.text = message(it, "Не удалось войти. Попробуйте ещё раз.")
+                        login.isEnabled = true
+                        register.isEnabled = true
+                    }
+                }
+            }
+        }
+        login.setOnClickListener { authenticate(false) }
+        register.setOnClickListener { authenticate(true) }
+    }
+
+    private fun showProfile() {
+        val current = user ?: return
+        AlertDialog.Builder(this).setTitle("Аккаунт").setMessage(current.email)
+            .setNegativeButton("Закрыть", null).setPositiveButton("Выйти") { _, _ ->
+                accounts.logout()
+                user = null
+                resetWalk()
+                renderPlaces()
+                renderControls()
+                showAccountDialog()
+            }.show()
+    }
+
+    private fun showPassport() {
+        val current = user ?: return
+        val stamps = accounts.passport(current)
+        val date = DateFormat.getDateInstance(DateFormat.MEDIUM, java.util.Locale.forLanguageTag("ru"))
+        val content = stamps.mapNotNull { stamp -> places.firstOrNull { it.id == stamp.placeId }?.let {
+            "${it.name} — ${date.format(Date(stamp.firstVisitedAt))}"
+        } }
+        AlertDialog.Builder(this).setTitle("Паспорт путешественника · ${stamps.size}")
+            .setMessage(content.ifEmpty { listOf("Здесь появятся посещённые места.") }.joinToString("\n\n"))
+            .setPositiveButton("Закрыть", null).show()
+    }
+
+    private fun offerLocation() {
+        if (!hasLocationPermission() && !getPreferences(MODE_PRIVATE).getBoolean("location-offered", false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("location-offered", true).apply()
+            AlertDialog.Builder(this).setTitle("Геолокация")
+                .setMessage("Включите геопозицию для расчёта маршрута от текущего положения и расстояний до мест.")
+                .setPositiveButton("Включить") { _, _ -> requestLocation() }.setNegativeButton("Позже", null).show()
+        }
+    }
+
+    private fun chooseManualStart() {
+        showList = false
+        map.onStartPick = { point ->
+            map.onStartPick = null
+            manualStart = point
+            invalidateRoute()
+            renderPlaces()
+            renderControls()
+        }
+        renderPlaces()
+        renderControls()
+    }
+
+    private fun useGpsStart() {
+        map.onStartPick = null
+        if (manualStart != null) {
+            manualStart = null
+            invalidateRoute()
+        }
+        requestLocation()
+        renderPlaces()
+        renderControls()
     }
 
     private fun requestLocation() {
@@ -499,7 +672,7 @@ class MainActivity : Activity() {
                 .maxByOrNull { it.elapsedRealtimeNanos }?.let(::applyLocation)
             providers.forEach { locationManager.requestLocationUpdates(it, 2_000L, 10f, listener, Looper.getMainLooper()) }
         } catch (_: SecurityException) {
-            locationMessage = "Для старта маршрута нужен доступ к геопозиции."
+            locationMessage = "Можно выбрать старт на карте."
         }
         renderControls()
     }
