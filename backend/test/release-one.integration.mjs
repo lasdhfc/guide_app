@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { buildApp } from '../dist/app.js';
 
@@ -8,11 +8,7 @@ if (!databaseUrl || !new URL(databaseUrl).pathname.startsWith('/guide_release_on
   throw new Error('Use scripts/dev.sh release-test to create a disposable test database');
 }
 const db = new pg.Pool({ connectionString: databaseUrl, connectionTimeoutMillis: 3000 });
-const messages = new Map();
-const app = await buildApp(db, false, process.env.GRAPHHOPPER_URL, {
-  secret: randomBytes(32),
-  deliverCode: async message => messages.set(message.email, message),
-});
+const app = await buildApp(db, false, process.env.GRAPHHOPPER_URL);
 
 async function request(method, url, expected, payload, token) {
   const response = await app.inject({
@@ -26,45 +22,28 @@ async function request(method, url, expected, payload, token) {
 
 const emailA = `test-${randomUUID()}@example.invalid`;
 const emailB = `test-${randomUUID()}@example.invalid`;
-async function issue(email) {
-  const response = await request('POST', '/api/v1/auth/code', 202, { email });
-  assert.deepEqual(Object.keys(response).sort(), ['expiresInSeconds', 'retryAfterSeconds']);
-  const code = messages.get(email).code;
-  assert.match(code, /^[0-9]{6}$/);
-  return code;
-}
-async function permitResend(email) {
-  await db.query("UPDATE email_login_codes SET requested_at = now() - interval '61 seconds' WHERE email = $1", [email]);
-}
-async function verify(email, code, expected = 200) {
-  return request('POST', '/api/v1/auth/verify', expected, { email, code });
-}
+const password = 'Test walking phrase 2026';
+const register = (email, expected = 201, secret = password) => request('POST', '/api/v1/auth/register', expected, { email, password: secret });
+const login = (email, expected = 200, secret = password) => request('POST', '/api/v1/auth/login', expected, { email, password: secret });
 const passport = token => request('GET', '/api/v1/passport', 200, undefined, token);
 
 try {
-  const initialCode = await issue(emailA);
-  const saved = await db.query('SELECT code_digest FROM email_login_codes WHERE email = $1', [emailA]);
-  assert.notEqual(saved.rows[0].code_digest, initialCode);
-  await request('POST', '/api/v1/auth/code', 429, { email: emailA });
-  const wrongCode = initialCode === '000000' ? '000001' : '000000';
-  for (let attempt = 0; attempt < 5; attempt++) await verify(emailA, wrongCode, 401);
-  await verify(emailA, initialCode, 401);
-  await permitResend(emailA);
-  const code = await issue(emailA);
-  const firstUser = await verify(emailA, code);
-  await verify(emailA, code, 401);
+  await register(emailA, 400, 'short');
+  const firstUser = await register(emailA);
+  const saved = await db.query('SELECT password_salt, password_hash FROM users WHERE email = $1', [emailA]);
+  assert.equal(saved.rows[0].password_salt.length, 16);
+  assert.equal(saved.rows[0].password_hash.length, 32);
+  await register(emailA, 409);
+  await login(emailA, 401, 'Wrong password phrase');
+  await login(emailB, 401);
+  assert.equal((await login(emailA)).user.id, firstUser.user.id);
   assert.equal((await request('GET', '/api/v1/auth/me', 200, undefined, firstUser.accessToken)).id, firstUser.user.id);
   await request('GET', '/api/v1/auth/me', 401);
-
-  const expiring = await issue(emailB);
-  await db.query('UPDATE email_login_codes SET expires_at = now() WHERE email = $1', [emailB]);
-  await verify(emailB, expiring, 401);
-  await permitResend(emailB);
-  const secondUser = await verify(emailB, await issue(emailB));
+  const secondUser = await register(emailB);
   assert.notEqual(firstUser.user.id, secondUser.user.id);
   const token = firstUser.accessToken;
   const otherToken = secondUser.accessToken;
-  console.log('Коды, срок действия, ограничение повторов и изоляция учётных записей проверены.');
+  console.log('Регистрация, пароль, повторный вход и изоляция учётных записей проверены.');
 
   assert.equal(await request('GET', '/api/v1/walks/current', 200, undefined, token), null);
   const places = await request('GET', '/api/v1/places', 200);
@@ -134,8 +113,7 @@ try {
 
   await request('POST', '/api/v1/auth/logout', 204, undefined, token);
   await request('GET', '/api/v1/passport', 401, undefined, token);
-  await permitResend(emailA);
-  const returned = await verify(emailA, await issue(emailA));
+  const returned = await login(emailA);
   assert.equal(returned.user.id, firstUser.user.id);
   assert.deepEqual(await passport(returned.accessToken), [stamp]);
   const expiredToken = createHash('sha256').update(otherToken).digest('hex');

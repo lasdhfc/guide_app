@@ -13,7 +13,6 @@ import { ApiError } from './api-error.js';
 import { AuthService } from './auth.js';
 import { registerAuthRoutes } from './auth-routes.js';
 import { registerWalkRoutes } from './walk-routes.js';
-import type { AuthOptions } from './mail.js';
 import { previewSelectedRoute } from './route-service.js';
 
 const categorySchema = {
@@ -63,10 +62,10 @@ const suggestBodySchema = {
   },
 };
 
-export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http://127.0.0.1:8989', authOptions?: AuthOptions) {
+export async function buildApp(db: Pool, logger = false, graphhopperUrl = 'http://127.0.0.1:8989') {
   const app = Fastify({ logger });
   const router = new GraphHopper(graphhopperUrl);
-  const auth = new AuthService(db, authOptions);
+  const auth = new AuthService(db);
   const photosDirectory = process.env.GUIDE_PHOTOS_DIR ?? fileURLToPath(new URL('../.local/photos/', import.meta.url));
   db.on('error', (err) => app.log.error({ err }, 'Idle PostgreSQL connection failed'));
   app.addHook('onClose', async () => db.end());

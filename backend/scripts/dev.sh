@@ -58,6 +58,7 @@ ensure_database() {
   ensure_migration "$column_exists 'opens_at')" db/003_place_opening_hours.sql
   ensure_migration "$column_exists 'requires_booking')" db/004_catalog_details.sql
   ensure_migration "SELECT to_regclass('public.walks') IS NOT NULL" db/005_accounts_walks.sql
+  ensure_migration "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'password_hash')" db/006_password_auth.sql
   if [[ "$(db_sql -Atc 'SELECT count(*) FROM places')" == "0" ]]; then
     db_sql -f db/import_tyumen.sql
   fi
@@ -155,18 +156,6 @@ start_all() {
   export HOST="$api_host" PORT="$api_port" GRAPHHOPPER_URL="$graph_url"
   export GUIDE_PHOTOS_DIR="${GUIDE_PHOTOS_DIR:-$dev_dir/photos}"
   mkdir -p "$GUIDE_PHOTOS_DIR"
-  export GUIDE_MAIL_MODE="${GUIDE_MAIL_MODE:-local}"
-  if [[ -z "${GUIDE_AUTH_SECRET:-}" ]]; then
-    if [[ ! -s "$dev_dir/auth-secret" ]]; then
-      (umask 077; "$node_bin" -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))' > "$dev_dir/auth-secret")
-    fi
-    export GUIDE_AUTH_SECRET="$(cat "$dev_dir/auth-secret")"
-  fi
-  if [[ "$GUIDE_MAIL_MODE" == "local" ]]; then
-    export GUIDE_MAIL_OUTBOX="${GUIDE_MAIL_OUTBOX:-$dev_dir/mail}"
-    mkdir -p "$GUIDE_MAIL_OUTBOX"
-    chmod 700 "$GUIDE_MAIL_OUTBOX"
-  fi
   start_service api "$backend_dir/dist/server.js" "$api_url/health" 30 "$node_bin" "$backend_dir/dist/server.js"
   echo "API: $api_url · GraphHopper: $graph_url"
 }
@@ -221,7 +210,7 @@ release_test() (
   local test_db="guide_release_one_test_$$_$(date +%s)"
   createdb -h "$socket_dir" -p "$db_port" -U guide_dev "$test_db"
   trap 'dropdb -h "$socket_dir" -p "$db_port" -U guide_dev "$test_db"' EXIT
-  for file in db/001_catalog.sql db/002_place_visit_duration.sql db/003_place_opening_hours.sql db/004_catalog_details.sql db/005_accounts_walks.sql db/import_tyumen.sql; do
+  for file in db/001_catalog.sql db/002_place_visit_duration.sql db/003_place_opening_hours.sql db/004_catalog_details.sql db/005_accounts_walks.sql db/006_password_auth.sql db/import_tyumen.sql; do
     psql -h "$socket_dir" -p "$db_port" -U guide_dev -d "$test_db" -v ON_ERROR_STOP=1 -f "$file" >/dev/null
   done
   local encoded_socket

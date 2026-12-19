@@ -11,38 +11,31 @@ const userSchema = {
 export const bearerSecurity = [{ bearerAuth: [] }];
 
 export function registerAuthRoutes(app: FastifyInstance, auth: AuthService) {
-  app.post<{ Body: { email: string } }>('/api/v1/auth/code', {
+  const sessionSchema = {
+    type: 'object', required: ['user', 'accessToken', 'expiresAt'],
+    properties: { user: userSchema, accessToken: { type: 'string' }, expiresAt: { type: 'string', format: 'date-time' } },
+  };
+  app.post<{ Body: { email: string; password: string } }>('/api/v1/auth/register', {
     config: { rateLimit: { max: 10, timeWindow: '15 minutes' } },
     schema: {
-      summary: 'Запросить одноразовый код входа по почте',
-      body: { type: 'object', required: ['email'], properties: { email: emailSchema } },
-      response: {
-        202: {
-          type: 'object', required: ['expiresInSeconds', 'retryAfterSeconds'],
-          properties: { expiresInSeconds: { type: 'integer' }, retryAfterSeconds: { type: 'integer' } },
-        },
-        400: errorSchema, 429: errorSchema, 503: errorSchema,
-      },
+      summary: 'Создать учётную запись по электронной почте и паролю',
+      body: { type: 'object', required: ['email', 'password'], properties: {
+        email: emailSchema, password: { type: 'string', minLength: 15, maxLength: 128 },
+      } },
+      response: { 201: sessionSchema, 400: errorSchema, 409: errorSchema, 429: errorSchema },
     },
-  }, async (request, reply) => reply.code(202).send(await auth.requestCode(request.body.email)));
+  }, async (request, reply) => reply.code(201).send(await auth.register(request.body.email, request.body.password)));
 
-  app.post<{ Body: { email: string; code: string } }>('/api/v1/auth/verify', {
-    config: { rateLimit: { max: 30, timeWindow: '15 minutes' } },
+  app.post<{ Body: { email: string; password: string } }>('/api/v1/auth/login', {
+    config: { rateLimit: { max: 10, timeWindow: '15 minutes' } },
     schema: {
-      summary: 'Подтвердить код и войти или создать учётную запись',
-      body: {
-        type: 'object', required: ['email', 'code'],
-        properties: { email: emailSchema, code: { type: 'string', pattern: '^[0-9]{6}$' } },
-      },
-      response: {
-        200: {
-          type: 'object', required: ['user', 'accessToken', 'expiresAt'],
-          properties: { user: userSchema, accessToken: { type: 'string' }, expiresAt: { type: 'string', format: 'date-time' } },
-        },
-        400: errorSchema, 401: errorSchema, 429: errorSchema, 503: errorSchema,
-      },
+      summary: 'Войти по электронной почте и паролю',
+      body: { type: 'object', required: ['email', 'password'], properties: {
+        email: emailSchema, password: { type: 'string', minLength: 1, maxLength: 128 },
+      } },
+      response: { 200: sessionSchema, 400: errorSchema, 401: errorSchema, 429: errorSchema },
     },
-  }, request => auth.verifyCode(request.body.email, request.body.code));
+  }, request => auth.login(request.body.email, request.body.password));
 
   app.get('/api/v1/auth/me', {
     schema: { summary: 'Проверить сессию', security: bearerSecurity, response: { 200: userSchema, 401: errorSchema } },
