@@ -1,6 +1,9 @@
 package ru.guideapp.tyumen
 
+import android.content.Context
+import android.net.Uri
 import android.os.Bundle
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -14,6 +17,7 @@ import org.maplibre.android.style.sources.GeoJsonSource
 class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> Unit) {
     private var map: MapLibreMap? = null
     private var style: Style? = null
+    private var pendingStyle: String? = null
     private var places = emptyList<Place>()
     private var selected = emptySet<String>()
     private var userLocation: Coordinates? = null
@@ -26,8 +30,13 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
         view.onCreate(savedState)
         view.getMapAsync { renderer ->
             map = renderer
+            renderer.setMinZoomPreference(10.0)
+            renderer.setMaxZoomPreference(19.0)
+            renderer.setLatLngBoundsForCameraTarget(LatLngBounds.Builder()
+                .include(LatLng(57.04, 65.34))
+                .include(LatLng(57.26, 65.79)).build())
             if (savedState == null) {
-                renderer.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(57.155, 65.533), 13.5))
+                renderer.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(57.155, 65.533), 14.2))
             }
             renderer.addOnMapClickListener { point ->
                 val pick = onStartPick
@@ -43,10 +52,22 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
                     true
                 }
             }
-            renderer.setStyle(Style.Builder().fromUri("asset://map-style.json")) { ready ->
-                style = ready
-                render()
-            }
+            applyStyle()
+        }
+    }
+
+    fun loadStyle(json: String) {
+        pendingStyle = json
+        applyStyle()
+    }
+
+    private fun applyStyle() {
+        val renderer = map ?: return
+        val json = pendingStyle ?: return
+        pendingStyle = null
+        renderer.setStyle(Style.Builder().fromJson(json)) { ready ->
+            style = ready
+            render()
         }
     }
 
@@ -94,4 +115,31 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
 
     private fun collection(features: List<JSONObject>) = JSONObject()
         .put("type", "FeatureCollection").put("features", JSONArray(features)).toString()
+
+    companion object {
+        fun prepareOfflineStyle(context: Context): String {
+            // MapLibre 13.6.1 needs a normal file for byte-range reads from PMTiles.
+            // Recreate the cached archive after an application update or cache eviction.
+            val updated = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+            val directory = File(context.cacheDir, "offline-map").apply { mkdirs() }
+            val archive = File(directory, "tyumen-$updated.pmtiles")
+            if (!archive.isFile) {
+                val temporary = File.createTempFile("tyumen-", ".tmp", directory)
+                try {
+                    context.assets.open("tyumen-map.pmtiles").use { input ->
+                        temporary.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    check(temporary.renameTo(archive)) { "Unable to save offline map" }
+                } finally {
+                    temporary.delete()
+                }
+            }
+            directory.listFiles()?.filter { it != archive && it.extension == "pmtiles" }?.forEach { it.delete() }
+            val json = JSONObject(context.assets.open("map-style.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            json.getJSONObject("sources").getJSONObject("city")
+                .put("url", "pmtiles://${Uri.fromFile(archive)}")
+            return json.toString()
+        }
+    }
+
 }

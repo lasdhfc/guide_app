@@ -29,12 +29,9 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
-import okhttp3.Cache
-import okhttp3.OkHttpClient
+import android.widget.Toast
 import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapView
-import org.maplibre.android.module.http.HttpRequestUtil
-import java.io.File
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
@@ -104,7 +101,6 @@ class MainActivity : Activity() {
         }
 
         MapLibre.getInstance(applicationContext)
-        HttpRequestUtil.setOkHttpClient(tileClient)
         map = GuideMap(MapView(this), savedInstanceState?.getBundle("map")) { id ->
             places.firstOrNull { it.id == id }?.let(::showPlace)
         }
@@ -113,6 +109,7 @@ class MainActivity : Activity() {
         createScreen()
         renderPlaces()
         renderControls()
+        loadMap()
         loadPlaces()
         if (user == null) showAccountDialog() else if (savedInstanceState == null) offerLocation()
     }
@@ -236,6 +233,18 @@ class MainActivity : Activity() {
         actions.addView(secondary, weight())
         root.addView(actions)
         setContentView(root)
+    }
+
+    private fun loadMap() {
+        worker.execute {
+            val result = runCatching { GuideMap.prepareOfflineStyle(applicationContext) }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                result.onSuccess(map::loadStyle).onFailure {
+                    Toast.makeText(this, "Не удалось открыть встроенную карту", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     private fun loadPlaces() {
@@ -757,18 +766,5 @@ class MainActivity : Activity() {
         private val ACCENT = Color.rgb(22, 86, 72)
         private val PAPER = Color.rgb(245, 245, 238)
         private val SELECTED = Color.rgb(218, 234, 224)
-        private var httpClient: OkHttpClient? = null
     }
-
-    private val tileClient: OkHttpClient
-        get() = httpClient ?: OkHttpClient.Builder()
-            .cache(Cache(File(cacheDir, "map-tiles"), 16L * 1024 * 1024))
-            .addInterceptor { interceptor ->
-                val request = interceptor.request()
-                val identified = request.newBuilder()
-                    .header("User-Agent", "TyumenGuide/0.1.0 (Android; https://github.com/lasdhfc/guide_app)")
-                    .build()
-                interceptor.proceed(identified)
-            }
-            .build().also { httpClient = it }
 }
