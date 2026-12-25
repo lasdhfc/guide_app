@@ -29,6 +29,7 @@ data class Place(
     val coordinatesApproximate: Boolean,
     val openWeekdays: Set<Int>,
     val requiresBooking: Boolean,
+    val imageKey: String? = null,
 ) {
     val hours: String?
         get() = openingHoursNote ?: when {
@@ -92,6 +93,7 @@ class GuideApi(context: Context) {
                 place.nullableString("closesAt"), place.getBoolean("isOpen24h"),
                 place.nullableString("openingHoursNote"), place.optBoolean("coordinatesApproximate"),
                 List(weekdays.length()) { weekdays.getInt(it) }.toSet(), place.optBoolean("requiresBooking"),
+                place.nullableString("imageKey"),
             )
         }
     }

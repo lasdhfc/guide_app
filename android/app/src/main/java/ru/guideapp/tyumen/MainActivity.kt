@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -20,6 +21,7 @@ import android.view.WindowInsets
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.EditText
 import android.text.InputType
 import java.text.DateFormat
@@ -354,10 +356,29 @@ class MainActivity : Activity() {
             place.hours, place.visitSeconds?.let { "На осмотр · ${duration(it)}" },
             if (place.coordinatesApproximate) "Координаты приблизительные" else null,
         )
+        val description = info.joinToString("\n\n")
+        val imageKey = place.imageKey
         val dialog = AlertDialog.Builder(this)
             .setTitle(place.name)
-            .setMessage(info.joinToString("\n\n"))
             .setNegativeButton("Закрыть", null)
+        val photo = imageKey?.let {
+            ImageView(this).apply {
+                adjustViewBounds = true
+                maxHeight = dp(240)
+                contentDescription = "Фото места ${place.name}"
+                visibility = View.GONE
+            }
+        }
+        if (photo == null) {
+            dialog.setMessage(description)
+        } else {
+            val content = column().apply {
+                setPadding(dp(24), dp(12), dp(24), dp(8))
+                addView(photo, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+                addView(label(description, 15))
+            }
+            dialog.setView(ScrollView(this).apply { addView(content) })
+        }
         if (stage == Stage.PLANNING) {
             dialog.setPositiveButton(if (place.id in selected) "Убрать" else "Добавить") { _, _ ->
                 val recalculate = route != null
@@ -380,7 +401,18 @@ class MainActivity : Activity() {
                 }
             }
         }
-        dialog.show()
+        val shown = dialog.show()
+        if (photo != null) {
+            worker.execute {
+                val bitmap = runCatching { assets.open("photos/$imageKey").use(BitmapFactory::decodeStream) }.getOrNull()
+                if (bitmap != null) runOnUiThread {
+                    if (!isDestroyed && shown.isShowing) {
+                        photo.setImageBitmap(bitmap)
+                        photo.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
     }
 
     private fun renderControls() {

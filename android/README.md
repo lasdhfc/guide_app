@@ -30,6 +30,8 @@ python3 android/tools/generate-offline-map.py planet_65.451_57.131_d6264803.gpkg
 python3 routing/export-catalog.py db/tyumen_places.csv ../android/app/src/main/assets/places.json
 ```
 
+Для офлайн-фото укажите имя файла в колонке `image_key` и положите файл в `app/src/main/assets/photos/`. После обновления CSV перегенерируйте `places.json` и пересоберите APK. Источники текущих фотографий перечислены в [SOURCES.md](app/src/main/assets/photos/SOURCES.md).
+
 Для обновления дорожной сети импортируйте исходные данные OSM в GraphHopper 11.1 с конфигурацией `routing/graphhopper.yml`, затем из `backend`:
 
 ```bash
