@@ -505,36 +505,6 @@
     "coordinatesApproximate": false
   },
   {
-    "id": "d9559b4f-1769-528a-86b9-9c34268e826f",
-    "name": "Мемориальная доска Николаю Кузнецову",
-    "summary": "Памятный объект, связанный с советским разведчиком Николаем Кузнецовым и его пребыванием в Тюмени.",
-    "address": null,
-    "imageKey": null,
-    "latitude": 57.160247,
-    "longitude": 65.5276,
-    "category": {
-      "slug": "monuments",
-      "name": "Памятники"
-    },
-    "avgVisitDurationSeconds": 600,
-    "minGpsDwellSeconds": 300,
-    "opensAt": null,
-    "closesAt": null,
-    "isOpen24h": true,
-    "openWeekdays": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7
-    ],
-    "openingHoursNote": "Круглосуточное",
-    "requiresBooking": false,
-    "coordinatesApproximate": false
-  },
-  {
     "id": "35e26ccc-a862-4508-a9e1-9aeebe28f427",
     "name": "Мост Влюблённых",
     "summary": "Пешеходный вантовый мост через Туру. Популярное место для фотографий и прогулок, откуда открывается вид на набережную.",

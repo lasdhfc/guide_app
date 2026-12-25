@@ -95,7 +95,13 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const { places, active } = session;
   const online = !!session.online;
   const [prefs, setPrefs] = useState(() => preferences(session));
-  const { favorites, tasks } = prefs;
+  const { favorites } = prefs;
+  const tasks = prefs.tasks
+    .map((task) => ({
+      ...task,
+      ids: task.ids.filter((id) => places.some((p) => p.id === id)),
+    }))
+    .filter((task) => task.ids.length > 0);
   const profile = session.email ? { ...prefs, email: session.email } : null;
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
@@ -138,7 +144,9 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const [pending, setPending] = useState(false);
   const [gps, setGps] = useState<Point | null>(null);
   const [placeSheet, setPlaceSheet] = useState<string | null>(null);
-  const [selected, setSelected] = useState(active?.route.orderedPlaceIds || []);
+  const [selected, setSelected] = useState(() =>
+    (active?.route.orderedPlaceIds ?? []).filter((id) => places.some((p) => p.id === id)),
+  );
   const [route, setRoute] = useState<Route | null>(active?.route || null);
   const [walk, setWalk] = useState<Walk | null>(active);
   const [activeRoutePoint, setActiveRoutePoint] = useState("");
@@ -159,7 +167,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
     screen === "walk" ||
     screen === "discoveries" ||
     (screen === "map" && mode === "Карта");
-  const visited = walk?.visited || [];
+  const visited = (walk?.visited ?? []).filter((id) => selected.includes(id));
   const tracking = !!walk && screen !== "summary" && back !== "summary";
   const walks = journal.history;
   const stamps = Object.fromEntries(journal.stamps.map((s) => [s.placeId, s.firstVisitedAt]));
@@ -167,7 +175,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const collected = journal.stamps.flatMap((s) => find(s.placeId) ?? []);
   const selectedPlaces = selected.flatMap((id) => find(id) ?? []);
   const nextPlace = selectedPlaces.find((p) => !visited.includes(p.id));
-  const allVisited = visited.length === selected.length;
+  const allVisited = selected.length > 0 && visited.length === selected.length;
   const filteredPlaces = places.filter(
     (p) => !chosenInterests.length || chosenInterests.includes(p.category.slug),
   );
@@ -1041,13 +1049,20 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
               selected={selected.filter((id) => !visited.includes(id))}
               start={origin}
               gps={gps}
-              route={route}
+              // A restored route may still lead to an unpublished stop.
+              route={route?.orderedPlaceIds.length === selected.length ? route : null}
               walk
               blocked={blocked}
             />
             <section className="navigation-card">
               <div className="next-label">
-                <span>{allVisited ? "Маршрут пройден" : "Следующая точка"}</span>
+                <span>
+                  {!selected.length
+                    ? "Каталог обновлён"
+                    : allVisited
+                      ? "Маршрут пройден"
+                      : "Следующая точка"}
+                </span>
                 <b>
                   {visited.length} из {selected.length} посещено
                 </b>
@@ -1079,10 +1094,12 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                   </div>
                 </div>
               ) : (
-                <h2>Все точки посещены</h2>
+                <h2>
+                  {selected.length ? "Все точки посещены" : "В маршруте не осталось доступных мест"}
+                </h2>
               )}
               <div className="progress-track">
-                <span style={{ width: (visited.length / selected.length) * 100 + "%" }} />
+                <span style={{ width: (visited.length / Math.max(1, selected.length)) * 100 + "%" }} />
               </div>
               {nextPlace && (
                 <button className="primary-button" onClick={() => mark(nextPlace.id)}>
