@@ -113,11 +113,12 @@ const iconPaths: Record<IconName, React.ReactNode> = {
     </>
   ),
   location: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 2V0M12 24v-2M2 12H0M24 12h-2" />
-    </>
+    <path
+      fill="currentColor"
+      stroke="none"
+      fillRule="evenodd"
+      d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 3.3 2.2 6.1 7.65 12.35a1.12 1.12 0 0 0 1.7 0C18.3 16.1 20.5 13.3 20.5 10A8.5 8.5 0 0 0 12 1.5ZM12 6.1a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 1 0 0-7.4Z"
+    />
   ),
   map: (
     <>

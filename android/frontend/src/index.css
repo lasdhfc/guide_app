@@ -474,7 +474,7 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 50%;
   color: #172c4a;
   background: #e5f0fa;
 }
@@ -911,6 +911,26 @@
   color: #246b52;
   background: #e4f2e9;
   border-radius: 18px;
+}
+.location-badge {
+  border-radius: 50%;
+}
+.geo-modal {
+  position: relative;
+}
+.geo-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.geo-close:active {
+  background: var(--soft);
 }
 .confirm-modal h2 {
   font-size: 20px;

@@ -63,6 +63,13 @@ function preferences(s: Session): Prefs {
     return defaults;
   }
 }
+function LocationBadge() {
+  return (
+    <span className="modal-icon location-badge">
+      <Icon name="location" size={32} />
+    </span>
+  );
+}
 function readTheme() {
   return (
     localStorage.getItem("tyumen-guide-theme") ||
@@ -645,7 +652,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                   <Icon name="compass" size={25} />
                 </div>
               )}
-              <span className="eyebrow">Тюмень · прогулка без спешки</span>
+              <span className="eyebrow">Тюмень</span>
               <h1>
                 Спланируем
                 <br />
@@ -1194,11 +1201,17 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
 
         {geoModal && (
           <div className="modal-backdrop">
-            <div className="confirm-modal geo-modal">
-              <span className="modal-icon">
-                <Icon name="location" size={25} />
-              </span>
-              <h2>Где начнём прогулку?</h2>
+            <div
+              className="confirm-modal geo-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="geo-title"
+            >
+              <button className="geo-close" aria-label="Закрыть" onClick={() => setGeoModal(false)}>
+                <Icon name="close" size={24} />
+              </button>
+              <LocationBadge />
+              <h2 id="geo-title">Где начнём прогулку?</h2>
               <p>
                 GPS покажет расстояния и ваше положение на карте.{" "}
                 {online && "При расчёте маршрута старт передаётся серверу."}
@@ -1215,9 +1228,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                 }}
               >
                 Выбрать вручную на карте
-              </button>
-              <button className="text-button" onClick={() => setGeoModal(false)}>
-                Оставить старт · {startName}
               </button>
             </div>
           </div>
@@ -1236,6 +1246,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
         {(busy || pending) && (
           <div className="modal-backdrop waiting">
             <div className="confirm-modal" role="status">
+              {pending && <LocationBadge />}
               {pending ? "Определяем местоположение…" : busy}
               {pending && (
                 <button className="text-button" onClick={cancelGps}>
