@@ -2855,8 +2855,8 @@ body {
   height: 100%;
   display: grid;
   place-items: center;
-  background: #fffaf1;
-  color: #235b49;
+  background: var(--paper);
+  color: var(--green);
   font-weight: 700;
 }
 .app-shell .phone-frame {

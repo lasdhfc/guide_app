@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1660" android:viewportHeight="1660">
+    <!-- The ring fits inside the 66 dp adaptive icon safe zone. -->
+    <group android:translateX="208" android:translateY="203">
+        <path android:strokeColor="#FFF5DB" android:strokeWidth="28"
+            android:pathData="M622,142 A478,485 0,1 1,622,1112 A478,485 0,1 1,622,142 Z" />
+        <path android:fillColor="#FFF5DB"
+            android:pathData="M275,765 Q364,514 411,275 Q412,267 420,267 L445,267 Q451,267 450,274 Q412,594 440,828 L366,842 Q382,740 395,474 Q359,630 326,772 Z" />
+        <path android:strokeColor="#FFF5DB" android:strokeWidth="18" android:strokeLineCap="round"
+            android:pathData="M430,344 Q642,535 835,751 M428,389 L728,738 M423,441 L631,734 M420,501 L540,734" />
+        <path android:strokeColor="#FFF5DB" android:strokeWidth="40" android:strokeLineCap="round"
+            android:pathData="M229,793 C404,726 829,720 1012,793" />
+        <path android:fillColor="#FF6242" android:fillType="evenOdd"
+            android:pathData="M861,418 C792,418 737,469 737,538 C737,598 805,672 856,757 Q861,764 866,757 C917,672 985,598 985,538 C985,469 930,418 861,418 Z M861,486 A52,52 0,1 1,861,590 A52,52 0,1 1,861,486 Z" />
+        <path android:fillColor="#61EED2"
+            android:pathData="M324,895 C475,790 540,905 653,886 C745,870 812,807 925,895 Q937,913 918,910 C791,837 726,938 594,919 C495,904 484,848 334,912 Q313,917 324,895 Z M378,957 C477,876 573,966 653,960 C730,954 795,887 873,952 Q884,969 863,965 C790,920 722,1003 623,994 C532,988 507,923 389,973 Q368,978 378,957 Z" />
+    </group>
+</vector>

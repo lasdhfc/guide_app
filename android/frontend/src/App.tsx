@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "./api";
 import { control, type Point, type Route, type Session, type Walk } from "./api";
 import { Photo, PlaceSheet, NativeMap, Login, straight, visitTime } from "./Components";
@@ -61,6 +61,13 @@ function preferences(s: Session): Prefs {
     return defaults;
   }
 }
+function readTheme() {
+  return (
+    localStorage.getItem("tyumen-guide-theme") ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [failed, setFailed] = useState(false);
@@ -74,7 +81,7 @@ export default function App() {
   useEffect(start, []);
   if (!session)
     return (
-      <div className="boot">
+      <div className={`boot theme-${readTheme()}`}>
         {failed ? <button onClick={start}>Повторить загрузку</button> : "Загружаем путеводитель…"}
       </div>
     );
@@ -86,15 +93,27 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const [prefs, setPrefs] = useState(() => preferences(session));
   const { favorites, tasks } = prefs;
   const profile = session.email ? { ...prefs, email: session.email } : null;
-  const [theme, setTheme] = useState(
-    () =>
-      localStorage.getItem("tyumen-guide-theme") ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
-  );
+  const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
     localStorage.setItem("tyumen-guide-theme", theme);
   }, [theme]);
   const [screen, setScreen] = useState<Screen>(active ? "walk" : profile ? "setup" : "welcome");
+  useLayoutEffect(() => {
+    const paint = (hero: boolean) => control("systemBars", { dark: theme === "dark", hero });
+    const header = document.querySelector(".welcome-map, .setup-hero, .summary-hero");
+    let visible = !!header && header.getBoundingClientRect().bottom > 0;
+    paint(visible);
+    if (!header) return;
+    // Once the header scrolls out of view, the status bar should match the page.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (visible !== entry.isIntersecting) {
+        visible = entry.isIntersecting;
+        paint(visible);
+      }
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [screen, theme]);
   const [back, setBack] = useState<Screen>("setup");
   const [chosenInterests, setChosenInterests] = useState(prefs.interests);
   const [duration, setDuration] = useState(prefs.duration);

@@ -5,7 +5,9 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -16,6 +18,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.webkit.*
 import android.widget.FrameLayout
 import org.json.JSONObject
@@ -34,21 +37,66 @@ class MainActivity : Activity() {
     private var chooser: ValueCallback<Array<Uri>>? = null
     private val locations by lazy { getSystemService(LocationManager::class.java) }
     private var mapError = false
+    private lateinit var root: FrameLayout
+    private var statusGradient: GradientDrawable? = null
+
+    // The WebView and MapView stay inside the safe area. Paint the insets behind Android's icons.
+    @Suppress("DEPRECATION")
+    private fun updateBars(dark: Boolean, hero: Boolean) {
+        root.setBackgroundColor(Color.parseColor(if (dark) "#10191C" else "#FFFAF1"))
+        statusGradient = if (hero) {
+            val stops = if (dark) listOf("#234B43", "#26413D", "#343D3A")
+                        else listOf("#FFF7CF", "#FFE5AC", "#FFD39D")
+            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, stops.map(Color::parseColor).toIntArray())
+        } else null
+        root.invalidate()
+        if (Build.VERSION.SDK_INT >= 30) {
+            val mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (dark) 0 else mask, mask)
+        } else {
+            val mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            val flags = window.decorView.systemUiVisibility
+            window.decorView.systemUiVisibility = if (dark) flags and mask.inv() else flags or mask
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(applicationContext)
-        val root = FrameLayout(this)
-        root.setOnApplyWindowInsetsListener { view, insets ->
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false)
+        } else {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        root = object : FrameLayout(this) {
+            override fun onDraw(canvas: Canvas) {
+                super.onDraw(canvas)
+                statusGradient?.apply {
+                    setBounds(0, 0, width, paddingTop)
+                    draw(canvas)
+                }
+            }
+        }
+        root.setWillNotDraw(false)
+        root.setOnApplyWindowInsetsListener { view, raw ->
             if (Build.VERSION.SDK_INT >= 30) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+                val bars = raw.getInsets(WindowInsets.Type.systemBars() or
+                    WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")
-                view.setPadding(0, insets.systemWindowInsetTop, 0, insets.systemWindowInsetBottom)
+                view.setPadding(raw.systemWindowInsetLeft, raw.systemWindowInsetTop,
+                    raw.systemWindowInsetRight, raw.systemWindowInsetBottom)
             }
-            insets
+            raw
         }
         map = GuideMap(MapView(this), null) { emit("place", it) }
         root.addView(map.view, FrameLayout.LayoutParams(1, 1))
@@ -83,6 +131,7 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(Bridge(), "Guide")
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        updateBars(getPreferences(MODE_PRIVATE).getBoolean("dark", false), false)
         web.loadUrl("https://appassets.androidplatform.net/index.html")
         worker.execute {
             val style = runCatching { GuideMap.prepareOfflineStyle(applicationContext) }.getOrNull()
@@ -148,6 +197,11 @@ class MainActivity : Activity() {
             if (isDestroyed) return@runOnUiThread
             val data = JSONObject(payload)
             when (op) {
+                "systemBars" -> {
+                    val dark = data.getBoolean("dark")
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("dark", dark).apply()
+                    updateBars(dark, data.getBoolean("hero"))
+                }
                 "map" -> renderMap(data)
                 "hide" -> { passTouches = false; map.view.visibility = View.INVISIBLE }
                 "focus" -> map.focus(data.coordinates())
