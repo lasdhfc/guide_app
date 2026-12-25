@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import * as api from "./api";
 import { AchievementList, AchievementNotice } from "./Achievements";
 import { newAchievements, travelProgress, type Achievement } from "./progress";
@@ -101,6 +102,34 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const { favorites } = prefs;
   const profile = session.email ? { ...prefs, email: session.email } : null;
   const [theme, setTheme] = useState(readTheme);
+  const reveal = useRef<ViewTransition | null>(null);
+  function switchTheme(button: HTMLButtonElement) {
+    const toggleTheme = () => setTheme((current) => (current === "light" ? "dark" : "light"));
+    reveal.current?.skipTransition();
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      toggleTheme();
+      return;
+    }
+
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const root = document.documentElement;
+    root.style.setProperty("--theme-origin", `${x}px ${y}px`);
+    root.style.setProperty("--theme-radius", `${Math.ceil(radius)}px`);
+    root.classList.add("theme-reveal");
+    // Commit React's new colors before the WebView captures the second frame.
+    const transition = document.startViewTransition(() => flushSync(toggleTheme));
+    reveal.current = transition;
+    void transition.finished.then(() => {
+      if (reveal.current !== transition) return;
+      reveal.current = null;
+      root.classList.remove("theme-reveal");
+      root.style.removeProperty("--theme-origin");
+      root.style.removeProperty("--theme-radius");
+    });
+  }
   useEffect(() => {
     localStorage.setItem("tyumen-guide-theme", theme);
   }, [theme]);
@@ -451,7 +480,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
       type="button"
       aria-pressed={theme === "dark"}
       aria-label="Тёмная тема"
-      onClick={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
+      onClick={(event) => switchTheme(event.currentTarget)}
     >
       <svg
         width="14"

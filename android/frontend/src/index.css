@@ -1990,6 +1990,25 @@
 }
 
 /* Theme control and shared profile surfaces */
+.theme-reveal .app-shell * {
+  transition: none !important;
+}
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-reveal::view-transition-new(root) {
+  animation: reveal-theme 520ms cubic-bezier(0.32, 0, 0.2, 1) both;
+}
+@keyframes reveal-theme {
+  from {
+    clip-path: circle(0px at var(--theme-origin));
+  }
+  to {
+    clip-path: circle(var(--theme-radius) at var(--theme-origin));
+  }
+}
 .theme-toggle {
   position: absolute;
   z-index: 25;
