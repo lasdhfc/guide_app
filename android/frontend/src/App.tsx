@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "./api";
+import { AchievementList, AchievementNotice } from "./Achievements";
+import { newAchievements, travelProgress, type Achievement } from "./progress";
 import { control, type Point, type Route, type Session, type Walk } from "./api";
 import { Photo, PlaceSheet, NativeMap, Login, straight, visitTime } from "./Components";
 import { Avatar, ProfilePanel, TravelProgress, type AccountProfile } from "./Profile";
@@ -143,6 +145,8 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const [skip, setSkip] = useState<string[]>([]);
   const [task, setTask] = useState("");
   const [journal, setJournal] = useState<api.Journal>({ history: [], stamps: [] });
+  const [awards, setAwards] = useState<Achievement[]>([]);
+  const dismissAward = useCallback(() => setAwards((queue) => queue.slice(1)), []);
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState("");
   const locked = useRef(false);
@@ -210,13 +214,13 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
     save({ ...prefs, name: p.name, avatar: p.avatar, interests: p.interests });
     setChosenInterests(p.interests);
   }
-  function authenticate(server: boolean, email: string, password: string) {
+  function authenticate(email: string, password: string) {
     if (screen === "register" && Array.from(password).length < 15) {
       setToast("Пароль должен содержать минимум 15 символов");
       return;
     }
     void run("Проверяем данные…", async () =>
-      switchUser(await api.login(session.endpoint, server, screen === "register", email, password)),
+      switchUser(await api.login(screen === "register", email, password)),
     );
   }
   async function signOut() {
@@ -309,17 +313,24 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
         const updated = await api.visit(walk, id);
         if (visited.includes(id)) setSkip([...skip, id]);
         setWalk(updated);
-        if (updated.status === "completed") setScreen("summary");
+        if (updated.status === "completed") await showSummary(updated);
       });
   }
+  async function showSummary(result: Walk) {
+    setWalk(result);
+    setConfirmFinish(false);
+    cancelGps();
+    setScreen("summary");
+    const saved = await api.journal(online);
+    setJournal(saved);
+    const unlocked = newAchievements(places, saved.history, result.id);
+    if (unlocked.length) setAwards((queue) => [...queue, ...unlocked]);
+  }
+
   function finishWalk() {
     if (walk)
       void run("Завершаем прогулку…", async () => {
-        const result = await api.finish(walk);
-        setWalk(result);
-        setConfirmFinish(false);
-        cancelGps();
-        setScreen("summary");
+        await showSummary(await api.finish(walk));
       });
   }
   function startNew(target: Screen = "setup") {
@@ -521,7 +532,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
             <AppHeader title="Путеводитель" onBack={() => setScreen("welcome")} />
             <Login
               key={screen}
-              endpoint={session.endpoint}
               register={screen === "register"}
               onLogin={authenticate}
               onSwitch={() => setScreen(screen === "login" ? "register" : "login")}
@@ -566,6 +576,9 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                   </div>
                 </article>
               ))}
+              {!profile && back !== "setup" && (
+                <AchievementList achievements={travelProgress(places, walks).achievements} />
+              )}
               <h2>Коллекции</h2>
               <div className="collections">
                 {interests.map((i) => (
@@ -1267,6 +1280,9 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
           </div>
         )}
         {toast && <div className="toast">{toast}</div>}
+        {awards.length > 0 && !blocked && !toast && (
+          <AchievementNotice key={awards[0].id} award={awards[0]} dismiss={dismissAward} />
+        )}
       </div>
     </main>
   );

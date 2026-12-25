@@ -3078,3 +3078,138 @@ button:active:not(:disabled) {
     max-height: 52vh;
   }
 }
+
+.achievement-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 9px;
+  border-radius: 15px;
+}
+.award-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(68px, 21vw, 100px);
+  min-height: 84px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--green);
+}
+.award-photo .cover {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.award-photo[data-award="explorer"] img {
+  object-position: 93% center;
+}
+.award-seal {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #164e3d;
+  background: #fffaf1;
+  box-shadow: 0 2px 6px #0003;
+}
+.achievement-earned .award-seal,
+.award-notice .award-seal {
+  background: #a6edcf;
+}
+.achievement-row h3 {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.app-shell .achievement-row p {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.app-shell .achievement-progress {
+  appearance: none;
+  border-radius: 6px;
+  overflow: hidden;
+  color: var(--green);
+}
+.achievement-progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.achievement-progress::-webkit-progress-value {
+  background: currentColor;
+  border-radius: 6px;
+}
+.award-notice {
+  position: absolute;
+  z-index: 2050;
+  inset: 12px 0 auto;
+  margin: auto;
+  width: min(calc(100% - 24px), 420px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px 10px 10px;
+  border-radius: 21px;
+  background: linear-gradient(120deg, #143f36, #1d5346);
+  color: #fffaf1;
+  border: 1px solid #a6edcf66;
+  box-shadow: 0 8px 26px #10272042;
+}
+.award-notice .award-photo {
+  width: 64px;
+  min-height: 64px;
+  border-radius: 13px;
+}
+.award-notice [role="status"] {
+  flex: 1;
+  min-width: 0;
+}
+.award-notice [role="status"] span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffda99;
+}
+.award-notice strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.24;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.award-notice button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 44px;
+  color: #dcf4ea;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .award-notice {
+    animation:
+      award-in 0.36s ease-out,
+      award-out 0.22s ease-in 4.28s forwards;
+  }
+}
+@keyframes award-in {
+  from {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+  75% {
+    transform: translateY(3px);
+  }
+}
+@keyframes award-out {
+  to {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}

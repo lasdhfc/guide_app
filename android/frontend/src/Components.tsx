@@ -116,41 +116,24 @@ export function PlaceSheet({
 }
 
 export function Login({
-  endpoint,
   register,
   onLogin,
   onSwitch,
 }: {
-  endpoint: string;
   register: boolean;
-  onLogin: (server: boolean, email: string, password: string) => void;
+  onLogin: (email: string, password: string) => void;
   onSwitch: () => void;
 }) {
-  const [server, setServer] = useState(false);
   return (
     <section className="account-content">
       <span className="eyebrow">Паспорт путешественника</span>
       <h1>{register ? "Регистрация" : "Вход в аккаунт"}</h1>
-      {endpoint && (
-        <div className="tools tabs">
-          {["На устройстве", "Сервер"].map((item, i) => (
-            <button key={item} aria-pressed={server === !!i} onClick={() => setServer(!!i)}>
-              {item}
-            </button>
-          ))}
-        </div>
-      )}
-      <p>
-        {server
-          ? "Вход через " + endpoint + ". Понадобится соединение с сервером."
-          : "Аккаунт и прогулки хранятся на этом устройстве. Вход доступен без интернета."}
-      </p>
       <form
         className="account-form"
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
-          onLogin(server, String(data.get("email")).trim(), String(data.get("password")));
+          onLogin(String(data.get("email")).trim(), String(data.get("password")));
         }}
       >
         <label>

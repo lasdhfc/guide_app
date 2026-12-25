@@ -78,3 +78,18 @@ test("server authorization failures do not fall back to a device account", async
   assert.equal(calls.length, 1);
   assert.equal(calls[0].op, "server");
 });
+
+test("registration and sign-in never send credentials to the server", async () => {
+  const account = { id: "local", email: "walker@example.org" };
+  const calls = bridge([account, account]);
+  for (const register of [true, false]) {
+    assert.deepEqual(await api.login(register, account.email, "local test password"), account);
+  }
+  assert.deepEqual(
+    calls.map(({ op, register }) => [op, register]),
+    [
+      ["auth", true],
+      ["auth", false],
+    ],
+  );
+});

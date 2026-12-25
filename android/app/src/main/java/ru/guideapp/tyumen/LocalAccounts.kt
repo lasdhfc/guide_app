@@ -76,7 +76,7 @@ class LocalAccounts(context: Context) : SQLiteOpenHelper(context.applicationCont
             val account = User(UUID.randomUUID().toString(), email)
             val values = ContentValues().apply { put("id", account.id); put("email", email); put("salt", salt); put("password_hash", hash) }
             if (db.insertWithOnConflict("users", null, values, SQLiteDatabase.CONFLICT_IGNORE) == -1L)
-                throw GuideApiException("На этом устройстве уже есть такой аккаунт. Войдите по паролю.")
+                throw GuideApiException("Эта почта уже зарегистрирована. Войдите по паролю.")
             account
         } else {
             db.rawQuery("SELECT id, salt, password_hash FROM users WHERE email = ?", arrayOf(email)).use { cursor ->

@@ -50,7 +50,6 @@ export type Session = {
   email: string;
   places: Place[];
   active: Walk | null;
-  endpoint: string;
   online?: boolean;
 };
 export type Plan = {
@@ -121,28 +120,8 @@ function normalize(walk: Walk): Walk {
 export function local() {
   return call<Session>("load");
 }
-export async function login(
-  endpoint: string,
-  online: boolean,
-  register: boolean,
-  email: string,
-  password: string,
-) {
-  if (!online) return call<Session>("auth", { email, password, register });
-  const user = await request<{ id: string; email: string }>(
-    register ? "/auth/register" : "/auth/login",
-    "POST",
-    { email, password },
-  );
-  const places = await request<Place[]>("/places");
-  const walk = await request<Walk | null>("/walks/current");
-  return {
-    ...user,
-    online,
-    endpoint,
-    places,
-    active: walk?.status === "active" ? normalize(walk) : null,
-  };
+export function login(register: boolean, email: string, password: string) {
+  return call<Session>("auth", { email, password, register });
 }
 export async function logout(online: boolean) {
   if (online) await request("/auth/logout", "POST").catch(() => undefined);

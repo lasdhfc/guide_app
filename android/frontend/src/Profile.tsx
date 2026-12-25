@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Icon, type IconName, formatDistance, formatDuration } from "./ui";
+import { formatDistance, formatDuration } from "./ui";
+import { AchievementList } from "./Achievements";
+import { travelProgress } from "./progress";
 import type { Place, SavedWalk } from "./api";
 export type AccountProfile = {
   email: string;
@@ -157,7 +159,6 @@ export function ProfilePanel(props: ProfilePanelProps) {
             Электронная почта
             <input type="email" required value={draft.email} readOnly />
           </label>
-          <p>Имя, фото и интересы сохраняются на этом устройстве.</p>
           <fieldset>
             <legend>Интересы</legend>
             <div className="account-interest-grid">
@@ -247,53 +248,13 @@ export function TravelProgress({
   walks: SavedWalk[];
   repeat: (ids: string[]) => void;
 }) {
-  const fullyWalked = walks.filter(
-    (walk) => walk.stops.length > 0 && walk.visited.length === walk.stops.length,
-  );
-  const visitedIds = new Set(walks.flatMap((walk) => walk.visited));
-  const distance = fullyWalked.reduce((sum, walk) => sum + walk.distanceMeters, 0);
-  const duration = fullyWalked.reduce((sum, walk) => sum + walk.walkingTimeSeconds, 0);
-  const parkCount = places.filter(
-    (place) => place.category.slug === "parks" && visitedIds.has(place.id),
-  ).length;
+  const { fullyWalked, visitedIds, distance, duration, achievements } = travelProgress(places, walks);
   const metrics = [
     { label: "Пройдено полностью", value: fullyWalked.length },
     { label: "Уникальных мест", value: visitedIds.size },
     { label: "Длина маршрутов", value: formatDistance(distance) },
     { label: "Расчётное время", value: duration ? formatDuration(duration) : "0 мин" },
   ];
-  const achievements = [
-    {
-      title: "Первые шаги",
-      description: "Пройдите один маршрут целиком",
-      count: fullyWalked.length,
-      goal: 1,
-      icon: "route",
-    },
-    {
-      title: "Городской исследователь",
-      description: "Посетите пять разных мест",
-      count: visitedIds.size,
-      goal: 5,
-      icon: "pin",
-    },
-    {
-      title: "Зелёный маршрут",
-      description: "Посетите три разных места из категории «Парки и природа»",
-      count: parkCount,
-      goal: 3,
-      icon: "leaf",
-    },
-    {
-      title: "Три прогулки",
-      description: "Пройдите три маршрута целиком",
-      count: fullyWalked.length,
-      goal: 3,
-      icon: "spark",
-    },
-  ] satisfies { title: string; description: string; count: number; goal: number; icon: IconName }[];
-  const unlocked = achievements.filter((item) => item.count >= item.goal).length;
-
   return (
     <>
       <section className="account-history" aria-labelledby="walk-statistics">
@@ -308,48 +269,7 @@ export function TravelProgress({
         </dl>
         <p className="mt-2">Длина и время рассчитаны для маршрутов, где отмечены все точки.</p>
       </section>
-      <section className="account-history" aria-labelledby="walk-achievements">
-        <div className="flex items-start justify-between gap-2">
-          <h2 id="walk-achievements">Достижения</h2>
-          <span className="achievement-count rounded-full px-2.5 py-0.5 text-xs font-bold">
-            {unlocked} из {achievements.length}
-          </span>
-        </div>
-        <div className="grid gap-2">
-          {achievements.map(({ title, description, count, goal, icon }) => {
-            const earned = count >= goal;
-            const progress = Math.min(count, goal);
-            return (
-              <div
-                key={title}
-                className={
-                  "achievement-row flex gap-2 rounded-xl p-2" + (earned ? " achievement-earned" : "")
-                }
-              >
-                <span
-                  className="achievement-icon grid size-8 shrink-0 place-items-center rounded-lg"
-                  aria-hidden="true"
-                >
-                  <Icon name={earned ? "check" : icon} size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold">{title}</h3>
-                  <p>{description}</p>
-                  <progress
-                    className="achievement-progress mt-1 h-1.5 w-full align-middle"
-                    value={progress}
-                    max={goal}
-                    aria-label={title}
-                  />
-                  <div className="achievement-progress-label text-[11px] font-bold">
-                    {earned ? "Получено" : `Прогресс: ${progress} из ${goal}`}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <AchievementList achievements={achievements} />
       <section className="account-history" aria-labelledby="walk-history">
         <h2 id="walk-history">История прогулок</h2>
         {walks.length === 0 ? (

@@ -38,7 +38,6 @@ class GuideService(private val context: Context) {
             "load", "auth", "logout" -> {
                 draft = null
                 JSONObject().put("id", user.id).put("email", user.email)
-                    .put("endpoint", BuildConfig.GUIDE_API)
                     .put("places", catalog).put("active", current()?.let(::walk) ?: JSONObject.NULL)
             }
             "journal" -> JSONObject().put("history", accounts.history(user))

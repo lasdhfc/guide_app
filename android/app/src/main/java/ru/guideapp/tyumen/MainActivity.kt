@@ -184,7 +184,8 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     response.put("error", when (e) {
                         is GuideApiException -> e.message
-                        is java.io.IOException -> "Нет связи с сервером. Проверьте подключение."
+                        is java.io.IOException -> if (operation == "server") "Нет связи с сервером. Проверьте подключение."
+                            else "Не удалось открыть данные. Повторите попытку."
                         else -> "Не удалось выполнить действие. Повторите попытку."
                     })
                 }
