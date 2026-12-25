@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "./api";
-import { AutoVisitStatus } from "./AutoVisitStatus";
-import { DWELL_SECONDS, RADIUS_METERS } from "./autoVisit";
 import { AchievementList, AchievementNotice } from "./Achievements";
 import { newAchievements, travelProgress, type Achievement } from "./progress";
 import { control, type Point, type Route, type Session, type Walk } from "./api";
@@ -151,8 +149,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const [walk, setWalk] = useState<Walk | null>(active);
   const [activeRoutePoint, setActiveRoutePoint] = useState("");
   const [confirmFinish, setConfirmFinish] = useState(false);
-  const [auto, setAuto] = useState(false);
-  const [skip, setSkip] = useState<string[]>([]);
   const [task, setTask] = useState("");
   const [journal, setJournal] = useState<api.Journal>({ history: [], stamps: [] });
   const [awards, setAwards] = useState<Achievement[]>([]);
@@ -239,15 +235,24 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
       switchUser(await api.logout(online));
     });
   }
+  async function loadJournal() {
+    const { history, stamps } = await api.journal(online);
+    return {
+      history: history
+        .map((walk) => ({ ...walk, stops: walk.stops.filter(find), visited: walk.visited.filter(find) }))
+        .filter((walk) => walk.stops.length > 0),
+      stamps: stamps.filter((stamp) => find(stamp.placeId)),
+    };
+  }
   function openProfile() {
     setScreen("profile");
     void run("Открываем профиль…", async () => {
-      setJournal(await api.journal(online));
+      setJournal(await loadJournal());
     });
   }
   function showPassport() {
     void run("Открываем паспорт…", async () => {
-      setJournal(await api.journal(online));
+      setJournal(await loadJournal());
       setBack(screen);
       setScreen("passport");
     });
@@ -283,7 +288,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
     setPending(false);
     control("stopGps");
     setGps(null);
-    setAuto(false);
   }
   useEffect(() => {
     if (pending) {
@@ -309,7 +313,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   function begin() {
     void run("Начинаем прогулку…", async () => {
       const w = await api.begin(online, makePlan());
-      setSkip([]);
       setBack("setup");
       setWalk(w);
       setRoute(w.route);
@@ -317,12 +320,10 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
       setScreen("walk");
     });
   }
-  function mark(id: string, automatic = false) {
+  function mark(id: string) {
     if (walk)
       void run("Сохраняем отметку…", async () => {
         const updated = await api.visit(walk, id);
-        if (visited.includes(id)) setSkip([...skip, id]);
-        if (automatic && updated.visited.includes(id)) setToast("Автоотметка · " + find(id)?.name);
         setWalk(updated);
         if (updated.status === "completed") await showSummary(updated);
       });
@@ -332,7 +333,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
     setConfirmFinish(false);
     cancelGps();
     setScreen("summary");
-    const saved = await api.journal(online);
+    const saved = await loadJournal();
     setJournal(saved);
     const unlocked = newAchievements(places, saved.history, result.id);
     if (unlocked.length) setAwards((queue) => [...queue, ...unlocked]);
@@ -962,16 +963,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                     Начать прогулку
                     <Icon name="arrow" />
                   </button>
-                  {gps && (
-                    <label className="checkrow">
-                      <input
-                        type="checkbox"
-                        checked={auto}
-                        onChange={(e) => setAuto(e.target.checked)}
-                      />
-                      Автоотметка по GPS через {DWELL_SECONDS} с в радиусе {RADIUS_METERS} м
-                    </label>
-                  )}
                   <div className="tools">
                     <button
                       onClick={() =>
@@ -1078,19 +1069,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                       {gps ? formatDistance(straight(gps, nextPlace)) + " от вас по прямой · " : ""}
                       Осмотр {visitTime(nextPlace)}
                     </p>
-                    {auto &&
-                      (nextPlace.minGpsDwellSeconds &&
-                      !nextPlace.coordinatesApproximate &&
-                      !skip.includes(nextPlace.id) ? (
-                        <AutoVisitStatus
-                          key={nextPlace.id}
-                          place={nextPlace}
-                          blocked={blocked}
-                          onVisit={() => mark(nextPlace.id, true)}
-                        />
-                      ) : (
-                        <p>Ручная отметка</p>
-                      ))}
                   </div>
                 </div>
               ) : (
@@ -1233,7 +1211,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                 onClick={() => {
                   control("stopGps");
                   setGps(null);
-                  setAuto(false);
                   manual();
                 }}
               >

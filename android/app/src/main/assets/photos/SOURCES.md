@@ -1,6 +1,6 @@
 # Источники фотографий мест
 
-Фотографии из списка команды подготовлены для офлайн-каталога. Снимки уменьшены до 1280 пикселей по длинной стороне и сохранены в WebP. Четыре недоступных файла заменены фотографиями тех же мест.
+Фотографии из списка команды подготовлены для офлайн-каталога. Снимки сохранены в WebP. Кроме фото № 36, их размер ограничен 1280 пикселями по длинной стороне. Четыре недоступных файла заменены фотографиями тех же мест.
 
 | № | Место | Файл | Источник | Автор и лицензия |
 | --- | --- | --- | --- | --- |
@@ -10,8 +10,8 @@
 | 4 | Цветной бульвар | `99708006-558b-5351-aab5-904c1786b2b6.webp` | [Источник](<https://visittyumen.ru/upload/iblock/1b8/1b863fa2ed90892caa425c2e0c0e9eb81710829804.webp>) | Лицензия не подтверждена |
 | 6 | Сквер Сибирских кошек | `a8201020-a23c-5949-bd3b-d0850d8ef106.webp` | [Источник](<https://visittyumen.ru/upload/iblock/623/62383d9bdee413eac8a0a13f083d8bf71709623782.webp>) | Лицензия не подтверждена |
 | 7 | Центральная площадь | `fb98ab48-56a2-5bc2-a5c3-ee47e48fa42e.webp` | [Источник](<https://gorod-t.info/upload/resize_cache/iblock/7bf/900_900_1/2001_1.jpg>) | Лицензия не подтверждена |
-| 8 | Сквер Борцов революции | `3036aa44-903c-5c80-ae4c-c35cf3f04f01.webp` | [Источник](<https://park72.ru/wp-content/uploads/2016/07/%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C-%D0%91%D0%BE%D1%80%D1%86%D0%BE%D0%B2-%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%B8.jpg>) | Лицензия не подтверждена |
-| 9 | Сквер 400-летия Тюмени | `ba63ee44-f013-5423-b0e6-304df7a57452.webp` | [Источник](<https://visittyumen.ru/upload/iblock/349/3499ea65abe8a26135f88fadfd51f40a1730542524.webp>) | Лицензия не подтверждена |
+| 8 | Площадь Борцов Революции | `3036aa44-903c-5c80-ae4c-c35cf3f04f01.webp` | [Источник](<https://park72.ru/wp-content/uploads/2016/07/%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C-%D0%91%D0%BE%D1%80%D1%86%D0%BE%D0%B2-%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D0%B8.jpg>) | Лицензия не подтверждена |
+| 9 | Площадь 400-летия Тюмени | `ba63ee44-f013-5423-b0e6-304df7a57452.webp` | [Источник](<https://visittyumen.ru/upload/iblock/349/3499ea65abe8a26135f88fadfd51f40a1730542524.webp>) | Лицензия не подтверждена |
 | 10 | Площадь Памяти | `fbf9be2b-d09a-5a3a-836a-fce9e2ef5308.webp` | [Источник](<https://gorod-t.info/upload/resize_cache/iblock/fdc/900_900_1/pp_01.jpg>) | Лицензия не подтверждена |
 | 11 | Александровский сад | `568ef14d-a828-5bee-93dc-bcc471dd628e.webp` | [Источник](<https://topphotospots.com/upload/styles/1920/public/loc2521/img_1319.jpg?itok=2d0TFEhb>) | Лицензия не подтверждена |
 | 12 | Гилёвская роща | `32aa9771-5eea-522e-bea1-aed5a022951b.webp` | [Источник](<https://n1s1.hsmedia.ru/99/fb/8c/99fb8cb59788196e4a5d11442b76486a/656x438_1_03a6a15962d256967ee35a5a4bcca755%40727x485_0xmXmHQsgR_4567253803376716200.jpg.webp>) | Лицензия не подтверждена |
@@ -26,17 +26,17 @@
 | 21 | Памятник «Мама» | `b68928eb-042c-50d6-9aed-57e3d047b69a.webp` | [Источник](<https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxOfP7nLZKdApTfIruqVaCeQCsQDMCzxNbh7LvRDPAJ92EMQG4Asso3cq2&s=10>) | Лицензия не подтверждена |
 | 22 | Памятник А. И. Текутьеву | `dc96572e-b311-542b-9c69-63419a0c89b8.webp` | [Источник](<https://s9.travelask.ru/uploads/hint_place/000/204/220/image/292f88ea51df31fd02d6bd99df9419b3.jpg>) | Лицензия не подтверждена |
 | 23 | Памятник Филофею Лещинскому | `a6433a56-9365-525c-a581-210bfcecdf7f.webp` | [Источник](<https://nashural.ru/assets/uploads/td31.jpg>) | Лицензия не подтверждена |
-| 25 | Дом Ф. И. Рубцова — центр деревянной архитектуры | `fac55983-de81-54aa-9b1e-437f8993dccb.webp` | [Источник](<https://visittyumen.ru/upload/iblock/3f4/3f42014a969bef2719ef49a0377706c41751021208.webp>) | Лицензия не подтверждена |
+| 25 | Дом Ф. И. Рубцовой — Центр деревянного зодчества | `fac55983-de81-54aa-9b1e-437f8993dccb.webp` | [Источник](<https://visittyumen.ru/upload/iblock/3f4/3f42014a969bef2719ef49a0377706c41751021208.webp>) | Лицензия не подтверждена |
 | 26 | Усадьба В. П. Буркова | `5539b811-b5d5-5f00-b1cc-ed0bc8b359a7.webp` | [Источник](<https://gorod-t.info/upload/resize_cache/iblock/102/900_900_1/br04.jpg>) | Лицензия не подтверждена |
 | 27 | Дом Ф. А. Маковецкого — Д. Т. Горбунова | `823bd021-5fdd-50a3-ac27-773d2bb3d03d.webp` | [Источник](<https://visittyumen.ru/upload/dev2fun.imagecompress/webp/iblock/54e/54effa4e6cd5034e94d141b3c77746bd1758797867.webp>) | Лицензия не подтверждена |
 | 28 | Дом С. С. Бровцына | `db307918-cfc8-5dff-a837-52fc42ab3877.webp` | [Источник](<https://visittyumen.com/upload/dev2fun.imagecompress/webp/iblock/dea/dea927b0b29cef4be7cc5dc1ef75e6431758798530.webp>) | Лицензия не подтверждена |
 | 29 | Дом купцов Чираловых | `69df7ee6-f11a-50dc-8572-31d50ebe3898.webp` | [Источник](<https://gorod-t.info/upload/iblock/5c1/1002.jpg>) | Лицензия не подтверждена |
 | 30 | Дом В. С. Поповой | `6bd3f72c-b04b-5106-9e86-6d507f68322a.webp` | [Источник](<https://visittyumen.ru/upload/dev2fun.imagecompress/webp/iblock/ad4/ad45e61b66196d089f5942560739f2f01759927022.webp>) | Лицензия не подтверждена |
-| 31 | Дом А. Т. Рогозина | `ff7d773c-6bb8-5837-aa22-9907853eed08.webp` | [Источник](<https://pp.userapi.com/c631329/v631329301/44e42/uAVZ6Xy6pZ4.jpg>) | Лицензия не подтверждена |
-| 32 | Особняк Дворянского собрания | `81c46d4f-da2e-56cc-bd98-bc12eee51050.webp` | [Страница файла](<https://commons.wikimedia.org/wiki/File:25_Oktyabrya_Street_13b,_Tyumen_(May_2026).jpg>) | Vyacheslav Bukharov, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| 31 | Дом А. Т. Рогозиной | `ff7d773c-6bb8-5837-aa22-9907853eed08.webp` | [Источник](<https://pp.userapi.com/c631329/v631329301/44e42/uAVZ6Xy6pZ4.jpg>) | Лицензия не подтверждена |
+| 32 | Дом Благородного собрания | `81c46d4f-da2e-56cc-bd98-bc12eee51050.webp` | [Страница файла](<https://commons.wikimedia.org/wiki/File:25_Oktyabrya_Street_13b,_Tyumen_(May_2026).jpg>) | Vyacheslav Bukharov, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | 34 | Музей «Городская Дума» | `57a15918-2ab9-58f8-844c-7bbc6103483d.webp` | [Источник](<https://culttourism.ru/data/photos/9/6/968e74527cac0a503c19b230e052a0b0.jpg>) | Лицензия не подтверждена |
 | 35 | Музейный комплекс имени И. Я. Словцова | `08ed7f6d-94ef-5718-94aa-db7ed6f3c532.webp` | [Источник](<https://s0.rbk.ru/v6_top_pics/media/img/6/77/347158442857776.png>) | Лицензия не подтверждена |
-| 36 | Усадьба Колокольниковых | `3b898684-78fc-5d37-9a45-e73275e1ae4d.webp` | [Источник](<https://gulaytour.ru/wp-content/uploads/2017/12/original-1-1024x768.jpg>) | Лицензия не подтверждена |
+| 36 | Усадьба Колокольниковых | `3b898684-78fc-5d37-9a45-e73275e1ae4d.webp` | Фото из 2ГИС, предоставлено пользователем | Автор и лицензия не подтверждены |
 | 37 | Музей «Дом Машарова» | `a88959e5-5ced-4bb3-9e90-d5dd3c877780.webp` | [Источник](<https://idemvmuzei.ru/storage/museum/96/02/07/96/3d/7a/81/17/9d5ba590fe84c9b4a253376eeed4a955.jpg.thumb1180.jpg>) | Лицензия не подтверждена |
 | 38 | Исторический парк «Россия — Моя история» | `868bd6d5-b50f-5955-ae03-0674169f3daa.webp` | [Источник](<https://visittyumen.ru/places/istoricheskiy-park-rossiya-moya-istoriya/>) · [исходная ссылка](<https://www.gradas.ru/upload/iblock/133/133226dc12618f2e7c23c8f390df302e.jpg>) | vk.com/myhistory_project_tmn, лицензия не указана |
 | 39 | Музей кузнечного мастерства | `30a443fa-4c8e-5712-ac2a-55db2db91f37.webp` | [Источник](<https://visittyumen.ru/upload/dev2fun.imagecompress/webp/iblock/fd0/fd0465da3be2aa91b5c9ba46aa9d1c981758883682.webp>) | Лицензия не подтверждена |
@@ -51,8 +51,3 @@
 | 48 | Вознесенско-Георгиевский храм | `af9e742d-ef9a-5270-b810-e861b8b5b74f.webp` | [Источник](<https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3kq-k6WKFH1JYmgWEbvMZRpbN803c1n02DJShZuDFaB7TDs7obeLADEg&s=10>) | Лицензия не подтверждена |
 | 49 | Церковь Михаила Архангела | `58e27596-ed69-5a7d-9561-a5299ec57c3c.webp` | [Источник](<https://gorod-t.info/upload/resize_cache/iblock/440/900_900_1/2005.jpg>) | Лицензия не подтверждена |
 | 50 | Храм Всех Святых | `cbf025a3-43b2-59f8-867e-fb94fa5d0a13.webp` | [Страница файла](<https://commons.wikimedia.org/wiki/File:%D0%A5%D1%80%D0%B0%D0%BC_%D0%92%D1%81%D0%B5%D1%85_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_%28%D0%A2%D1%8E%D0%BC%D0%B5%D0%BD%D1%8C%29.jpg>) | Тара-Амингу, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-
-## Опубликованные места без фотографии
-
-- Городской парк культуры и отдыха
-- Дом с кариатидами
