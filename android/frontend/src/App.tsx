@@ -33,7 +33,6 @@ type Prefs = {
   interests: string[];
   duration: string;
   favorites: string[];
-  tasks: { name: string; ids: string[] }[];
 };
 const interests = [
   { id: "architecture", label: "Архитектура", icon: "building" },
@@ -55,7 +54,6 @@ function preferences(s: Session): Prefs {
     interests: ["architecture", "parks"],
     duration: "2 часа",
     favorites: [],
-    tasks: [],
   };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(key(s)) || "{}") };
@@ -101,12 +99,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const online = !!session.online;
   const [prefs, setPrefs] = useState(() => preferences(session));
   const { favorites } = prefs;
-  const tasks = prefs.tasks
-    .map((task) => ({
-      ...task,
-      ids: task.ids.filter((id) => places.some((p) => p.id === id)),
-    }))
-    .filter((task) => task.ids.length > 0);
   const profile = session.email ? { ...prefs, email: session.email } : null;
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => {
@@ -156,7 +148,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
   const [walk, setWalk] = useState<Walk | null>(active);
   const [activeRoutePoint, setActiveRoutePoint] = useState("");
   const [confirmFinish, setConfirmFinish] = useState(false);
-  const [task, setTask] = useState("");
   const [journal, setJournal] = useState<api.Journal>({ history: [], stamps: [] });
   const [awards, setAwards] = useState<Achievement[]>([]);
   const dismissAward = useCallback(() => setAwards((queue) => queue.slice(1)), []);
@@ -594,28 +585,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                   Карта открытий
                 </button>
               )}
-              {tasks.length > 0 && <h2>Тематические задания</h2>}
-              {tasks.map((t, i) => (
-                <div className="stamp" key={i}>
-                  <div>
-                    <b>
-                      {t.name} · {t.ids.filter((id) => stamps[id]).length} / {t.ids.length}
-                    </b>
-                    <p>{t.ids.map((id) => find(id)?.name).join(" · ")}</p>
-                    {!tracking && (
-                      <button className="link" onClick={() => repeat(t.ids)}>
-                        Открыть маршрут →
-                      </button>
-                    )}
-                    <button
-                      className="link"
-                      onClick={() => save({ ...prefs, tasks: tasks.filter((_, k) => k !== i) })}
-                    >
-                      Удалить
-                    </button>
-                  </div>
-                </div>
-              ))}
               {back === "setup" && !profile && (
                 <TravelProgress places={places} walks={walks} repeat={repeat} />
               )}
@@ -987,34 +956,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                       Поделиться маршрутом
                     </button>
                   </div>
-                  <details>
-                    <summary>Создать тематическое задание</summary>
-                    <form
-                      className="account-form"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!task.trim()) return;
-                        save({
-                          ...prefs,
-                          tasks: [...tasks, { name: task.trim(), ids: selected }],
-                        });
-                        setTask("");
-                        setToast("Задание добавлено в паспорт");
-                      }}
-                    >
-                      <label>
-                        Посетить все места маршрута
-                        <input
-                          required
-                          maxLength={54}
-                          value={task}
-                          placeholder="Название задания"
-                          onChange={(e) => setTask(e.target.value)}
-                        />
-                      </label>
-                      <button className="secondary-button">Сохранить задание</button>
-                    </form>
-                  </details>
                 </>
               ) : (
                 <div className="empty-state">

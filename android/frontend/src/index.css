@@ -2515,8 +2515,7 @@
 .tools button,
 .tools a,
 .link,
-.undo button,
-details summary {
+.undo button {
   color: var(--green);
   font-size: 12px;
   font-weight: 750;
