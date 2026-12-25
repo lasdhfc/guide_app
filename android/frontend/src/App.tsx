@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "./api";
+import { AutoVisitStatus } from "./AutoVisitStatus";
+import { DWELL_SECONDS, RADIUS_METERS } from "./autoVisit";
 import { AchievementList, AchievementNotice } from "./Achievements";
 import { newAchievements, travelProgress, type Achievement } from "./progress";
 import { control, type Point, type Route, type Session, type Walk } from "./api";
@@ -307,11 +309,12 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
       setScreen("walk");
     });
   }
-  function mark(id: string) {
+  function mark(id: string, automatic = false) {
     if (walk)
       void run("Сохраняем отметку…", async () => {
         const updated = await api.visit(walk, id);
         if (visited.includes(id)) setSkip([...skip, id]);
+        if (automatic && updated.visited.includes(id)) setToast("Автоотметка · " + find(id)?.name);
         setWalk(updated);
         if (updated.status === "completed") await showSummary(updated);
       });
@@ -398,7 +401,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
         setScreen("welcome");
     }
   }
-  const dwell = useRef({ id: "", since: 0, last: 0 });
   useEffect(() => {
     const handle: Parameters<typeof api.events.add>[0] = (e) => {
       if (e.type === "back") goBack();
@@ -429,27 +431,6 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
           setMode("Карта");
           control("focus", p);
         }
-        const d = dwell.current,
-          now = Date.now();
-        if (
-          auto &&
-          screen === "walk" &&
-          nextPlace?.minGpsDwellSeconds &&
-          !nextPlace.coordinatesApproximate &&
-          !skip.includes(nextPlace.id) &&
-          (p.accuracy ?? Infinity) <= 60 &&
-          straight(p, nextPlace) <= 60
-        ) {
-          if (d.id !== nextPlace.id || now - d.last > 20000) {
-            d.id = nextPlace.id;
-            d.since = now;
-          }
-          d.last = now;
-          if (!blocked && now - d.since >= nextPlace.minGpsDwellSeconds * 1000) {
-            d.id = "";
-            mark(nextPlace.id);
-          }
-        } else d.id = "";
       }
     };
     api.events.add(handle);
@@ -980,7 +961,7 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                         checked={auto}
                         onChange={(e) => setAuto(e.target.checked)}
                       />
-                      Автоотметка в радиусе 60 м по GPS
+                      Автоотметка по GPS через {DWELL_SECONDS} с в радиусе {RADIUS_METERS} м
                     </label>
                   )}
                   <div className="tools">
@@ -1082,17 +1063,19 @@ function Guide({ session, switchUser }: { session: Session; switchUser: (s: Sess
                       {gps ? formatDistance(straight(gps, nextPlace)) + " от вас по прямой · " : ""}
                       Осмотр {visitTime(nextPlace)}
                     </p>
-                    {auto && (
-                      <p>
-                        {nextPlace.minGpsDwellSeconds &&
-                        !nextPlace.coordinatesApproximate &&
-                        !skip.includes(nextPlace.id)
-                          ? "Автоотметка через " +
-                            formatDuration(nextPlace.minGpsDwellSeconds) +
-                            " рядом с местом"
-                          : "Ручная отметка"}
-                      </p>
-                    )}
+                    {auto &&
+                      (nextPlace.minGpsDwellSeconds &&
+                      !nextPlace.coordinatesApproximate &&
+                      !skip.includes(nextPlace.id) ? (
+                        <AutoVisitStatus
+                          key={nextPlace.id}
+                          place={nextPlace}
+                          blocked={blocked}
+                          onVisit={() => mark(nextPlace.id, true)}
+                        />
+                      ) : (
+                        <p>Ручная отметка</p>
+                      ))}
                   </div>
                 </div>
               ) : (

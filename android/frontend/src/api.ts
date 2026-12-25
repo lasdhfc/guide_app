@@ -1,4 +1,4 @@
-export type Point = { latitude: number; longitude: number; accuracy?: number };
+export type Point = { latitude: number; longitude: number; accuracy?: number; ageMs?: number };
 export type Place = Point & {
   id: string;
   name: string;
@@ -62,7 +62,7 @@ type Response = { id: number; result: unknown; error?: string };
 type Event =
   | { type: "response"; data: Response }
   | { type: "pick" | "gps"; data: Point }
-  | { type: "back" | "place" | "notice" | "gpsError"; data: string };
+  | { type: "back" | "place" | "notice" | "gpsError" | "gpsStopped"; data: string };
 declare global {
   interface Window {
     Guide: {

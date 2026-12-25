@@ -3213,3 +3213,43 @@ button:active:not(:disabled) {
     opacity: 0;
   }
 }
+
+.next-place > div {
+  flex: 1;
+  min-width: 0;
+}
+.app-shell .next-place .auto-hint {
+  color: var(--green);
+}
+.auto-visit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  margin-top: 7px;
+  padding: 8px 10px 10px;
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+}
+.auto-visit strong {
+  margin-left: auto;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.auto-visit span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auto-visit span {
+    transition: width 0.25s linear;
+  }
+}

@@ -244,7 +244,10 @@ class MainActivity : Activity() {
     private fun allowed() = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
     private val listener = object : LocationListener {
         override fun onLocationChanged(p: Location) {
-            if (wantsLocation) emit("gps", Coordinates(p.latitude, p.longitude).asRequest().put("accuracy", p.accuracy))
+            if (!wantsLocation) return
+            val ageMs = (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos) / 1_000_000L
+            emit("gps", Coordinates(p.latitude, p.longitude).asRequest()
+                .put("accuracy", p.accuracy).put("ageMs", ageMs.coerceAtLeast(0L)))
         }
         override fun onProviderEnabled(provider: String) = Unit
         override fun onProviderDisabled(provider: String) = Unit
@@ -283,7 +286,12 @@ class MainActivity : Activity() {
     override fun onStart() { super.onStart(); map.view.onStart(); if (wantsLocation) locate() }
     override fun onResume() { super.onResume(); map.view.onResume(); web.onResume() }
     override fun onPause() { web.onPause(); map.view.onPause(); super.onPause() }
-    override fun onStop() { locations.removeUpdates(listener); map.view.onStop(); super.onStop() }
+    override fun onStop() {
+        locations.removeUpdates(listener)
+        if (wantsLocation) emit("gpsStopped")
+        map.view.onStop()
+        super.onStop()
+    }
     override fun onLowMemory() { super.onLowMemory(); map.view.onLowMemory() }
     override fun onDestroy() {
         chooser?.onReceiveValue(null)
