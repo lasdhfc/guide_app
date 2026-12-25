@@ -4,7 +4,7 @@ import type { AuthService } from './auth.js';
 import { bearerSecurity } from './auth-routes.js';
 import type { GraphHopper } from './graphhopper.js';
 import { errorSchema, nullableText, pointSchema, previewSchema, startAtSchema, uuid } from './schemas.js';
-import { createWalk, currentWalk, finishWalk, getPassport, getWalk, startWalk, updateVisit, updateWalk, type WalkPlan } from './walk-storage.js';
+import { walkHistory, createWalk, currentWalk, finishWalk, getPassport, getWalk, startWalk, updateVisit, updateWalk, type WalkPlan } from './walk-storage.js';
 
 const startSourceSchema = { type: 'string', enum: ['gps', 'map'] };
 const budgetSchema = { type: 'integer', minimum: 1, maximum: 720 };
@@ -151,6 +151,22 @@ export function registerWalkRoutes(app: FastifyInstance, db: Pool, router: Graph
     const user = await auth.user(request.headers.authorization);
     return finishWalk(db, user.id, request.params.id);
   });
+
+  app.get('/api/v1/walks/history', {
+    schema: {
+      summary: 'Завершённые прогулки текущего пользователя',
+      security: bearerSecurity,
+      response: { 200: { type: 'array', items: {
+        type: 'object',
+        required: ['id', 'completedAt', 'distanceMeters', 'walkingTimeSeconds', 'stops', 'visited'],
+        properties: {
+          id: uuid, completedAt: timestampSchema, distanceMeters: { type: 'integer' },
+          walkingTimeSeconds: { type: 'integer' },
+          stops: { type: 'array', items: uuid }, visited: { type: 'array', items: uuid },
+        },
+      } }, 401: errorSchema },
+    },
+  }, async request => walkHistory(db, (await auth.user(request.headers.authorization)).id));
 
   app.get('/api/v1/passport', {
     schema: {

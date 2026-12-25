@@ -97,6 +97,13 @@ try {
   assert.equal(finished.status, 'completed');
   assert.equal(finished.visitedCount, 1);
   assert.equal(finished.totalStops, 2);
+  const history = key => request('GET', '/api/v1/walks/history', 200, undefined, key);
+  await request('GET', '/api/v1/walks/history', 401);
+  assert.deepEqual(await history(otherToken), []);
+  const [entry] = await history(token);
+  assert.deepEqual(entry.visited, [placeId]);
+  assert.deepEqual(entry.stops, active.route.orderedPlaceIds);
+  assert.equal(entry.distanceMeters, active.route.distanceMeters);
   assert.ok(finished.elapsedSeconds >= 0);
   await request('POST', path + '/finish', 200, undefined, token);
   await request('PUT', visitPath, 409, { visited: false, visitVersion: 3 }, token);

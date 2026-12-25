@@ -216,3 +216,19 @@ export async function getPassport(db: Pool, userId: string) {
   `, [userId]);
   return result.rows.map(place => ({ ...place, imageUrl: photoUrl(place.imageKey) }));
 }
+
+// History needs totals and stops, not the full GeoJSON of every completed walk.
+export async function walkHistory(db: Pool, userId: string) {
+  const result = await db.query(`
+    SELECT w.id, w.completed_at AS "completedAt",
+           (w.route->>'distanceMeters')::integer AS "distanceMeters",
+           (w.route->>'walkingTimeSeconds')::integer AS "walkingTimeSeconds",
+           array_agg(s.place_id ORDER BY s.position) AS stops,
+           COALESCE(array_agg(s.place_id ORDER BY s.position)
+             FILTER (WHERE s.visited_at IS NOT NULL), '{}') AS visited
+    FROM walks w JOIN walk_stops s ON s.walk_id = w.id
+    WHERE w.user_id = $1 AND w.status = 'completed'
+    GROUP BY w.id ORDER BY w.completed_at DESC
+  `, [userId]);
+  return result.rows;
+}

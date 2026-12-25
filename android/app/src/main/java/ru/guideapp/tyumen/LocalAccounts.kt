@@ -1,6 +1,9 @@
 package ru.guideapp.tyumen
 
 import android.content.ContentValues
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
@@ -26,6 +29,33 @@ class LocalAccounts(context: Context) : SQLiteOpenHelper(context.applicationCont
         db.execSQL("CREATE TABLE visits (walk_id TEXT NOT NULL REFERENCES walks(id), place_id TEXT NOT NULL, visited_at INTEGER NOT NULL, PRIMARY KEY(walk_id, place_id))")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+
+    // Empty email is reserved for the device guest and cannot pass authentication.
+    fun guest(): User {
+        writableDatabase.execSQL("INSERT OR IGNORE INTO users VALUES ('guest', '', X'', X'')")
+        return User("guest", "")
+    }
+
+    fun history(user: User): JSONArray {
+        val history = JSONArray()
+        readableDatabase.rawQuery("""
+            SELECT w.id, w.completed_at, w.route, GROUP_CONCAT(v.place_id)
+            FROM walks w LEFT JOIN visits v ON w.id = v.walk_id
+            WHERE w.user_id = ? AND w.completed_at IS NOT NULL
+            GROUP BY w.id ORDER BY w.completed_at DESC
+        """.trimIndent(), arrayOf(user.id)).use { cursor ->
+            while (cursor.moveToNext()) {
+                val route = JSONObject(cursor.getString(2))
+                history.put(JSONObject().put("id", cursor.getString(0))
+                    .put("completedAt", Instant.ofEpochMilli(cursor.getLong(1)).toString())
+                    .put("distanceMeters", route.getInt("distanceMeters"))
+                    .put("walkingTimeSeconds", route.getInt("walkingTimeSeconds"))
+                    .put("stops", route.getJSONArray("orderedPlaceIds"))
+                    .put("visited", JSONArray(cursor.getString(3)?.split(",").orEmpty())))
+            }
+        }
+        return history
+    }
 
     fun currentUser(): User? {
         val id = session.getString("id", null) ?: return null

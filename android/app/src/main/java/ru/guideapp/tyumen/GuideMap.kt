@@ -18,7 +18,7 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
     private var map: MapLibreMap? = null
     private var style: Style? = null
     private var pendingStyle: String? = null
-    private var places = emptyList<Place>()
+    private var places = emptyMap<String, Coordinates>()
     private var selected = emptySet<String>()
     private var userLocation: Coordinates? = null
     private var route: WalkRoute? = null
@@ -28,6 +28,12 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
 
     init {
         view.onCreate(savedState)
+        view.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                shouldFitRoute = true
+                view.post { fitRoute() }
+            }
+        }
         view.getMapAsync { renderer ->
             map = renderer
             renderer.setMinZoomPreference(10.0)
@@ -71,8 +77,8 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
         }
     }
 
-    fun show(places: List<Place>, selected: Set<String>, location: Coordinates?, route: WalkRoute?, start: Coordinates?) {
-        if (this.route !== route) shouldFitRoute = true
+    fun show(places: Map<String, Coordinates>, selected: Set<String>, location: Coordinates?, route: WalkRoute?, start: Coordinates?) {
+        if (this.route?.json != route?.json) shouldFitRoute = true
         this.places = places
         this.selected = selected
         this.userLocation = location
@@ -81,10 +87,14 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
         render()
     }
 
+    fun focus(point: Coordinates) {
+        map?.animateCamera(CameraUpdateFactory.newLatLngZoom(point.latLng(), 15.6))
+    }
+
     fun fitRoute() {
         val renderer = map ?: return
         val points = route?.points?.distinct().orEmpty()
-        if (!shouldFitRoute || points.isEmpty() || !view.isShown || view.width == 0) return
+        if (!shouldFitRoute || points.isEmpty() || !view.isShown || view.width <= 96 || view.height <= 96) return
         shouldFitRoute = false
         if (points.size == 1) {
             renderer.moveCamera(CameraUpdateFactory.newLatLngZoom(points.first().latLng(), 16.0))
@@ -96,8 +106,8 @@ class GuideMap(val view: MapView, savedState: Bundle?, onPlaceTap: (String) -> U
 
     private fun render() {
         val mapStyle = style ?: return
-        val markers = places.map { place ->
-            feature(point(place.location), JSONObject().put("id", place.id).put("selected", place.id in selected))
+        val markers = places.map { (id, location) ->
+            feature(point(location), JSONObject().put("id", id).put("selected", id in selected))
         }
         mapStyle.getSourceAs<GeoJsonSource>("places")?.setGeoJson(collection(markers))
         mapStyle.getSourceAs<GeoJsonSource>("position")?.setGeoJson(collection(listOfNotNull(userLocation?.let { feature(point(it)) })))
